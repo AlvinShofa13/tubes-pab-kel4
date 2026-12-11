@@ -1,9 +1,30 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Tubesapp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Tema aplikasi: warna utama cream, sekunder merah -->
+    <style name="Base.Theme.Tubesapp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/cream_058</item>
+        <item name="colorOnPrimary">@color/coklat_tua_058</item>
+        <item name="colorPrimaryContainer">@color/cream_058</item>
+        <item name="colorOnPrimaryContainer">@color/coklat_tua_058</item>
+        <item name="colorSecondary">@color/merah_058</item>
+        <item name="colorOnSecondary">@color/putih_058</item>
+        <item name="colorSecondaryContainer">@color/merah_058</item>
+        <item name="colorOnSecondaryContainer">@color/putih_058</item>
+        <item name="android:colorBackground">@color/cream_light_058</item>
+        <item name="colorSurface">@color/cream_light_058</item>
+        <item name="android:windowBackground">@color/cream_light_058</item>
+        <item name="materialButtonStyle">@style/Widget.Fotocopy.Button</item>
+        <item name="textInputStyle">@style/Widget.Fotocopy.TextInputLayout</item>
     </style>
 
     <style name="Theme.Tubesapp" parent="Base.Theme.Tubesapp" />
+
+    <style name="Widget.Fotocopy.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/merah_058</item>
+        <item name="android:textColor">@color/putih_058</item>
+    </style>
+
+    <style name="Widget.Fotocopy.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/box_stroke_058</item>
+        <item name="hintTextColor">@color/merah_058</item>
+    </style>
 </resources>

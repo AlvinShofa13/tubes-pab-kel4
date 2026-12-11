@@ -2,4 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Palet Fotocopy Rangkuti: warna utama cream, sekunder merah -->
+    <color name="cream_058">#F3E2C0</color>
+    <color name="cream_light_058">#FFF8EC</color>
+    <color name="merah_058">#C62828</color>
+    <color name="merah_gelap_058">#8E0000</color>
+    <color name="coklat_tua_058">#3E2723</color>
+    <color name="abu_058">#9E9E9E</color>
+    <color name="putih_058">#FFFFFF</color>
 </resources>

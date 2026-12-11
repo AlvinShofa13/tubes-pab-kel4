@@ -48,17 +48,24 @@ CREATE TABLE IF NOT EXISTS detail_pesanan (
   CONSTRAINT fk_detail_katalog FOREIGN KEY (katalog_id) REFERENCES katalog_layanan(id) ON DELETE RESTRICT
 );
 
--- Seed Data: Akun Admin & Pelanggan (password: password123)
+-- Seed Data: Akun Admin & Pelanggan (password: password)
 INSERT INTO users (nama, email, password, no_hp, role) VALUES
 ('Admin Rangkuti', 'admin@rangkuti.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081234567890', 'admin'),
-('Budi Santoso', 'budi@pelanggan.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081298765432', 'pelanggan');
+('Budi Santoso', 'budi@pelanggan.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081298765432', 'pelanggan')
+ON DUPLICATE KEY UPDATE nama = VALUES(nama), no_hp = VALUES(no_hp);
 
 -- Seed Data: Katalog Layanan (ATK, Printing, Penjilidan)
-INSERT INTO katalog_layanan (nama_item, kategori, spesifikasi, harga, stok, gambar_url) VALUES
-('Print Hitam Putih A4', 'Printing', 'Kertas HVS A4 80 gsm', 500, 1000, NULL),
-('Print Warna A4', 'Printing', 'Kertas HVS A4 80 gsm Full Color', 1500, 1000, NULL),
-('Print Poster A3', 'Printing', 'Art Paper A3 150 gsm', 5000, 500, NULL),
-('Jilid Spiral Kawat', 'Penjilidan', 'Maksimal 100 lembar + Cover Mika', 12000, 200, NULL),
-('Jilid Soft Cover', 'Penjilidan', 'Skripsi/Laporan + Laminasi Doff', 25000, 150, NULL),
-('Pulpen Gel Hitam 0.5mm', 'ATK', 'Tinta cepat kering', 3500, 120, NULL),
-('Buku Tulis 58 Lembar', 'ATK', 'Ukuran Kuarto', 4500, 80, NULL);
+-- Hanya menambah item yang belum ada, agar script aman dijalankan ulang.
+INSERT INTO katalog_layanan (nama_item, kategori, spesifikasi, harga, stok, gambar_url)
+SELECT * FROM (
+  SELECT 'Print Hitam Putih A4' AS nama_item, 'Printing' AS kategori, 'Kertas HVS A4 80 gsm' AS spesifikasi, 500 AS harga, 1000 AS stok, NULL AS gambar_url
+  UNION ALL SELECT 'Print Warna A4', 'Printing', 'Kertas HVS A4 80 gsm Full Color', 1500, 1000, NULL
+  UNION ALL SELECT 'Print Poster A3', 'Printing', 'Art Paper A3 150 gsm', 5000, 500, NULL
+  UNION ALL SELECT 'Jilid Spiral Kawat', 'Penjilidan', 'Maksimal 100 lembar + Cover Mika', 12000, 200, NULL
+  UNION ALL SELECT 'Jilid Soft Cover', 'Penjilidan', 'Skripsi/Laporan + Laminasi Doff', 25000, 150, NULL
+  UNION ALL SELECT 'Pulpen Gel Hitam 0.5mm', 'ATK', 'Tinta cepat kering', 3500, 120, NULL
+  UNION ALL SELECT 'Buku Tulis 58 Lembar', 'ATK', 'Ukuran Kuarto', 4500, 80, NULL
+) AS seed
+WHERE NOT EXISTS (
+  SELECT 1 FROM katalog_layanan k WHERE k.nama_item = seed.nama_item
+);
