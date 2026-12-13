@@ -6,15 +6,18 @@ import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import com.example.tubes_app.R
-import com.example.tubes_app.data.model.RegisterRequest_058
-import com.example.tubes_app.data.network.ApiClient_058
+import com.example.tubes_app.utils.UiState_058
+import com.example.tubes_app.utils.ViewModelFactory_058
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.coroutines.launch
 
 class RegisterActivity_058 : AppCompatActivity() {
+
+    private val viewModel_058: AuthViewModel_058 by viewModels {
+        ViewModelFactory_058(applicationContext)
+    }
 
     private lateinit var etNama_058: TextInputEditText
     private lateinit var etEmail_058: TextInputEditText
@@ -35,6 +38,8 @@ class RegisterActivity_058 : AppCompatActivity() {
         progressBar_058 = findViewById(R.id.progressBar_058)
         val tvToLogin_058 = findViewById<TextView>(R.id.tvToLogin_058)
 
+        observeRegister_058()
+
         btnRegister_058.setOnClickListener {
             val nama_058 = etNama_058.text?.toString()?.trim().orEmpty()
             val email_058 = etEmail_058.text?.toString()?.trim().orEmpty()
@@ -46,7 +51,17 @@ class RegisterActivity_058 : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            performRegister_058(nama_058, email_058, password_058, noHp_058)
+            if (!email_058.contains("@") || !email_058.contains(".")) {
+                Toast.makeText(this, "Format email tidak valid", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (password_058.length < 8) {
+                Toast.makeText(this, "Password minimal 8 karakter", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            viewModel_058.register_058(nama_058, email_058, password_058, noHp_058)
         }
 
         tvToLogin_058.setOnClickListener {
@@ -54,32 +69,23 @@ class RegisterActivity_058 : AppCompatActivity() {
         }
     }
 
-    private fun performRegister_058(nama: String, email: String, password: String, noHp: String) {
-        setLoading_058(true)
-        lifecycleScope.launch {
-            try {
-                val response_058 = ApiClient_058.getService_058(this@RegisterActivity_058)
-                    .register_058(RegisterRequest_058(nama, email, password, noHp))
-
-                if (response_058.isSuccessful && response_058.body()?.status == true) {
+    private fun observeRegister_058() {
+        viewModel_058.registerState_058.observe(this) { state_058 ->
+            when (state_058) {
+                is UiState_058.Loading_058 -> setLoading_058(true)
+                is UiState_058.Success_058 -> {
+                    setLoading_058(false)
                     Toast.makeText(
-                        this@RegisterActivity_058,
+                        this,
                         "Registrasi berhasil, silakan login",
                         Toast.LENGTH_SHORT
                     ).show()
                     finish()
-                } else {
-                    val msg = response_058.body()?.message ?: "Registrasi gagal"
-                    Toast.makeText(this@RegisterActivity_058, msg, Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this@RegisterActivity_058,
-                    "Gagal terhubung ke server: ${e.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-            } finally {
-                setLoading_058(false)
+                is UiState_058.Error_058 -> {
+                    setLoading_058(false)
+                    Toast.makeText(this, state_058.message, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

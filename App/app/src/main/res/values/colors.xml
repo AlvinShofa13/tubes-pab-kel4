@@ -3,12 +3,29 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Palet Fotocopy Rangkuti: warna utama cream, sekunder merah -->
-    <color name="cream_058">#F3E2C0</color>
-    <color name="cream_light_058">#FFF8EC</color>
-    <color name="merah_058">#C62828</color>
-    <color name="merah_gelap_058">#8E0000</color>
-    <color name="coklat_tua_058">#3E2723</color>
-    <color name="abu_058">#9E9E9E</color>
-    <color name="putih_058">#FFFFFF</color>
+    <!-- Token warna dari artefak desain Fotocopy Rangkuti -->
+    <color name="primary_058">#B81D2B</color>
+    <color name="on_primary_058">#FFFFFF</color>
+    <color name="primary_container_058">#FFDAD8</color>
+    <color name="on_primary_container_058">#410006</color>
+    <color name="secondary_058">#E6D5B8</color>
+    <color name="on_secondary_058">#231A08</color>
+    <color name="secondary_container_058">#FFEFD4</color>
+    <color name="on_secondary_container_058">#392F1B</color>
+    <color name="surface_058">#FFFFFF</color>
+    <color name="on_surface_058">#1E293B</color>
+    <color name="surface_container_low_058">#FAF6F4</color>
+    <color name="surface_container_058">#FFEDEB</color>
+    <color name="surface_container_high_058">#F1E9E6</color>
+    <color name="on_surface_variant_058">#554241</color>
+    <color name="outline_058">#887270</color>
+    <color name="outline_variant_058">#E3D5D2</color>
+    <color name="success_058">#006E2D</color>
+    <color name="on_success_058">#FFFFFF</color>
+    <color name="success_container_058">#DCFCE7</color>
+    <color name="warning_058">#FFBE1D</color>
+    <color name="error_058">#BA1A1A</color>
+    <color name="on_error_058">#FFFFFF</color>
+    <color name="error_container_058">#FFDAD6</color>
+    <color name="on_error_container_058">#410002</color>
 </resources>

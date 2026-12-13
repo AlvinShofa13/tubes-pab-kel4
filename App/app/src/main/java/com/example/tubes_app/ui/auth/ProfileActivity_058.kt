@@ -7,19 +7,19 @@ import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import com.example.tubes_app.R
-import com.example.tubes_app.data.local.SessionManager_058
-import com.example.tubes_app.data.model.UpdateProfileRequest_058
-import com.example.tubes_app.data.network.ApiClient_058
+import com.example.tubes_app.utils.UiState_058
+import com.example.tubes_app.utils.ViewModelFactory_058
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.coroutines.launch
-import retrofit2.Response
 
 class ProfileActivity_058 : AppCompatActivity() {
 
-    private lateinit var sessionManager_058: SessionManager_058
+    private val viewModel_058: AuthViewModel_058 by viewModels {
+        ViewModelFactory_058(applicationContext)
+    }
+
     private lateinit var tvRoleBadge_058: TextView
     private lateinit var etNama_058: TextInputEditText
     private lateinit var etEmail_058: TextInputEditText
@@ -32,7 +32,6 @@ class ProfileActivity_058 : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile_058)
 
-        sessionManager_058 = SessionManager_058(this)
         tvRoleBadge_058 = findViewById(R.id.tvRoleBadge_058)
         etNama_058 = findViewById(R.id.etNama_058)
         etEmail_058 = findViewById(R.id.etEmail_058)
@@ -41,48 +40,74 @@ class ProfileActivity_058 : AppCompatActivity() {
         btnLogout_058 = findViewById(R.id.btnLogout_058)
         progressBar_058 = findViewById(R.id.progressBar_058)
 
-        loadProfile_058()
+        observeProfile_058()
+        observeUpdate_058()
+        observeLogout_058()
 
         btnSimpan_058.setOnClickListener {
             performUpdate_058()
         }
 
         btnLogout_058.setOnClickListener {
-            performLogout_058()
+            viewModel_058.logout_058()
+        }
+
+        viewModel_058.getProfile_058()
+    }
+
+    private fun observeProfile_058() {
+        viewModel_058.profileState_058.observe(this) { state_058 ->
+            when (state_058) {
+                is UiState_058.Loading_058 -> setLoading_058(true)
+                is UiState_058.Success_058 -> {
+                    setLoading_058(false)
+                    val user_058 = state_058.data ?: return@observe
+                    tvRoleBadge_058.text =
+                        if (user_058.role == "admin") "Role: Admin Toko" else "Role: Pelanggan"
+                    etNama_058.setText(user_058.nama)
+                    etEmail_058.setText(user_058.email)
+                    etNoHp_058.setText(user_058.no_hp)
+                }
+                is UiState_058.Error_058 -> {
+                    setLoading_058(false)
+                    Toast.makeText(this, state_058.message, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
-    private fun loadProfile_058() {
-        setLoading_058(true)
-        lifecycleScope.launch {
-            try {
-                val response_058 = ApiClient_058.getService_058(this@ProfileActivity_058)
-                    .getProfile_058()
-
-                if (response_058.isSuccessful && response_058.body()?.status == true) {
-                    val user_058 = response_058.body()?.data
-                    if (user_058 != null) {
-                        tvRoleBadge_058.text =
-                            if (user_058.role == "admin") "Role: Admin Toko" else "Role: Pelanggan"
-                        etNama_058.setText(user_058.nama)
-                        etEmail_058.setText(user_058.email)
-                        etNoHp_058.setText(user_058.no_hp)
-                    }
-                } else {
-                    Toast.makeText(
-                        this@ProfileActivity_058,
-                        errorMessage_058(response_058),
-                        Toast.LENGTH_SHORT
-                    ).show()
+    private fun observeUpdate_058() {
+        viewModel_058.updateState_058.observe(this) { state_058 ->
+            when (state_058) {
+                is UiState_058.Loading_058 -> setLoading_058(true)
+                is UiState_058.Success_058 -> {
+                    setLoading_058(false)
+                    Toast.makeText(this, "Profil berhasil diperbarui", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this@ProfileActivity_058,
-                    "Gagal terhubung ke server: ${e.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-            } finally {
-                setLoading_058(false)
+                is UiState_058.Error_058 -> {
+                    setLoading_058(false)
+                    Toast.makeText(this, state_058.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun observeLogout_058() {
+        viewModel_058.logoutState_058.observe(this) { state_058 ->
+            when (state_058) {
+                is UiState_058.Loading_058 -> setLoading_058(true)
+                is UiState_058.Success_058 -> {
+                    setLoading_058(false)
+                    val intent_058 = Intent(this, LoginActivity_058::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    startActivity(intent_058)
+                    finish()
+                }
+                is UiState_058.Error_058 -> {
+                    setLoading_058(false)
+                    Toast.makeText(this, state_058.message, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
@@ -102,70 +127,7 @@ class ProfileActivity_058 : AppCompatActivity() {
             return
         }
 
-        setLoading_058(true)
-        lifecycleScope.launch {
-            try {
-                val response_058 = ApiClient_058.getService_058(this@ProfileActivity_058)
-                    .updateProfile_058(
-                        UpdateProfileRequest_058(
-                            nama = nama_058,
-                            email = email_058,
-                            no_hp = noHp_058
-                        )
-                    )
-
-                if (response_058.isSuccessful && response_058.body()?.status == true) {
-                    val user_058 = response_058.body()?.data
-                    sessionManager_058.updateNama_058(user_058?.nama ?: nama_058)
-                    Toast.makeText(
-                        this@ProfileActivity_058,
-                        "Profil berhasil diperbarui",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    Toast.makeText(
-                        this@ProfileActivity_058,
-                        errorMessage_058(response_058),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this@ProfileActivity_058,
-                    "Gagal terhubung ke server: ${e.localizedMessage}",
-                    Toast.LENGTH_LONG
-                ).show()
-            } finally {
-                setLoading_058(false)
-            }
-        }
-    }
-
-    private fun performLogout_058() {
-        setLoading_058(true)
-        lifecycleScope.launch {
-            try {
-                ApiClient_058.getService_058(this@ProfileActivity_058).logout_058()
-            } catch (_: Exception) {
-                // Tetap bersihkan sesi lokal meskipun server tidak terjangkau
-            } finally {
-                sessionManager_058.clearSession_058()
-                setLoading_058(false)
-                val intent_058 = Intent(this@ProfileActivity_058, LoginActivity_058::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                startActivity(intent_058)
-                finish()
-            }
-        }
-    }
-
-    private fun errorMessage_058(response_058: Response<*>): String {
-        val raw_058 = response_058.errorBody()?.string()
-        val message_058 = raw_058?.let {
-            runCatching { org.json.JSONObject(it).optString("message") }.getOrNull()
-        }
-        return if (!message_058.isNullOrBlank()) message_058 else "Terjadi kesalahan (${response_058.code()})"
+        viewModel_058.updateProfile_058(nama_058, email_058, noHp_058)
     }
 
     private fun setLoading_058(isLoading: Boolean) {
