@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./src/routes/authRoutes');
+const katalogRoutes = require('./src/routes/katalogRoutes');
 const { sendSuccess, sendError } = require('./src/utils/responseHelper');
 
 const app = express();
@@ -30,6 +31,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api', authRoutes);
+app.use('/api/katalog', katalogRoutes);
 
 app.use((req, res) => {
   return sendError(res, 404, 'Endpoint tidak ditemukan');
