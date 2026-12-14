@@ -1,9 +1,46 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Tubesapp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Tema aplikasi mengikuti token desain artefak: primary merah, secondary cream -->
+    <style name="Base.Theme.Tubesapp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary_058</item>
+        <item name="colorOnPrimary">@color/on_primary_058</item>
+        <item name="colorPrimaryContainer">@color/primary_container_058</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container_058</item>
+        <item name="colorSecondary">@color/secondary_058</item>
+        <item name="colorOnSecondary">@color/on_secondary_058</item>
+        <item name="colorSecondaryContainer">@color/secondary_container_058</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container_058</item>
+        <item name="colorSurface">@color/surface_058</item>
+        <item name="colorOnSurface">@color/on_surface_058</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant_058</item>
+        <item name="colorOutline">@color/outline_058</item>
+        <item name="colorError">@color/error_058</item>
+        <item name="android:colorBackground">@color/surface_058</item>
+        <item name="android:windowBackground">@color/surface_058</item>
+        <item name="android:statusBarColor">@color/surface_058</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="materialButtonStyle">@style/Widget.Fotocopy.Button</item>
+        <item name="textInputStyle">@style/Widget.Fotocopy.TextInputLayout</item>
     </style>
 
     <style name="Theme.Tubesapp" parent="Base.Theme.Tubesapp" />
+
+    <style name="Widget.Fotocopy.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/primary_058</item>
+        <item name="android:textColor">@color/on_primary_058</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="Widget.Fotocopy.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/box_stroke_058</item>
+        <item name="boxBackgroundColor">@color/surface_058</item>
+        <item name="hintTextColor">@color/hint_text_058</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
 </resources>

@@ -102,9 +102,46 @@ const getProfile = async (req, res) => {
   }
 };
 
+const updateProfile = async (req, res) => {
+  const { nama, email, no_hp } = req.body;
+
+  if (!nama || !email || !no_hp) {
+    return sendError(res, 400, 'Field nama, email, dan no_hp wajib diisi');
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return sendError(res, 400, 'Format email tidak valid');
+  }
+
+  try {
+    const [existing] = await pool.query(
+      'SELECT id FROM users WHERE email = ? AND id <> ?',
+      [email, req.user.id]
+    );
+    if (existing.length > 0) {
+      return sendError(res, 400, 'Email sudah digunakan akun lain');
+    }
+
+    await pool.query(
+      'UPDATE users SET nama = ?, email = ?, no_hp = ? WHERE id = ?',
+      [nama, email, no_hp, req.user.id]
+    );
+
+    const [rows] = await pool.query(
+      'SELECT id, nama, email, no_hp, role, created_at FROM users WHERE id = ?',
+      [req.user.id]
+    );
+
+    return sendSuccess(res, 200, 'Profil berhasil diperbarui', rows[0]);
+  } catch (err) {
+    return sendError(res, 500, 'Gagal memperbarui profil');
+  }
+};
+
 module.exports = {
   register,
   login,
   logout,
   getProfile,
+  updateProfile,
 };
