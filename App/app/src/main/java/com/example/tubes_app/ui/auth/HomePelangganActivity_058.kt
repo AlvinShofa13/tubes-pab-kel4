@@ -3,10 +3,13 @@ package com.example.tubes_app.ui.auth
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.example.tubes_app.R
+import com.example.tubes_app.ui.pesanan.BuatPesananActivity_066
+import com.example.tubes_app.ui.pesanan.PesananSayaActivity_066
 import com.example.tubes_app.utils.ViewModelFactory_058
 
 class HomePelangganActivity_058 : AppCompatActivity() {
@@ -31,6 +34,12 @@ class HomePelangganActivity_058 : AppCompatActivity() {
             "Halo, ${viewModel_058.getNama_058() ?: "Pelanggan"}!"
         findViewById<Button>(R.id.btnProfil_058).setOnClickListener {
             startActivity(Intent(this, ProfileActivity_058::class.java))
+        }
+        findViewById<LinearLayout>(R.id.navPesanCetakHome_066).setOnClickListener {
+            startActivity(Intent(this, BuatPesananActivity_066::class.java))
+        }
+        findViewById<LinearLayout>(R.id.navRiwayatHome_066).setOnClickListener {
+            startActivity(Intent(this, PesananSayaActivity_066::class.java))
         }
     }
 }

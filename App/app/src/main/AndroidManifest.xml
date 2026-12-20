@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:allowBackup="true"
@@ -39,6 +40,19 @@
             android:exported="false" />
         <activity
             android:name=".ui.auth.ProfileActivity_058"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pesanan.BuatPesananActivity_066"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.pesanan.PesananSayaActivity_066"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pesanan.KelolaPesananAdminActivity_066"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pesanan.DetailPesananActivity_066"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
