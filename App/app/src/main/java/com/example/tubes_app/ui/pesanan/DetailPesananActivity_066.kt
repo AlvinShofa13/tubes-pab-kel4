@@ -4,6 +4,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -51,9 +52,13 @@ class DetailPesananActivity_066 : AppCompatActivity() {
     private lateinit var tvNama_066: TextView
     private lateinit var tvNoHp_066: TextView
     private lateinit var tvTanggal_066: TextView
+    private lateinit var tvMetodeBayar_066: TextView
     private lateinit var containerItems_066: LinearLayout
     private lateinit var tvCatatan_066: TextView
     private lateinit var tvTotal_066: TextView
+    private lateinit var cardDetailDokumen_066: LinearLayout
+    private lateinit var tvDetailDokumenHeader_066: TextView
+    private lateinit var containerDetailDokumen_066: LinearLayout
     private lateinit var tvNoImage_066: TextView
     private lateinit var ivGambar_066: ImageView
     private lateinit var btnPerbesar_066: TextView
@@ -123,9 +128,13 @@ class DetailPesananActivity_066 : AppCompatActivity() {
         tvNama_066 = findViewById(R.id.tvDetailNama_066)
         tvNoHp_066 = findViewById(R.id.tvDetailNoHp_066)
         tvTanggal_066 = findViewById(R.id.tvDetailTanggal_066)
+        tvMetodeBayar_066 = findViewById(R.id.tvDetailMetodeBayar_066)
         containerItems_066 = findViewById(R.id.containerDetailItems_066)
         tvCatatan_066 = findViewById(R.id.tvDetailCatatan_066)
         tvTotal_066 = findViewById(R.id.tvDetailTotal_066)
+        cardDetailDokumen_066 = findViewById(R.id.cardDetailDokumen_066)
+        tvDetailDokumenHeader_066 = findViewById(R.id.tvDetailDokumenHeader_066)
+        containerDetailDokumen_066 = findViewById(R.id.containerDetailDokumen_066)
         tvNoImage_066 = findViewById(R.id.tvNoImage_066)
         ivGambar_066 = findViewById(R.id.ivDetailGambar_066)
         btnPerbesar_066 = findViewById(R.id.btnPerbesarGambar_066)
@@ -149,14 +158,14 @@ class DetailPesananActivity_066 : AppCompatActivity() {
         }
 
         btnPerbesar_066.setOnClickListener {
-            val url = FormatUtils_066.buildImageUrl_066(currentOrder_066?.fileGambar)
+            val url = FormatUtils_066.buildImageUrl_066(currentOrder_066?.buktiPembayaran)
             if (!url.isNullOrBlank()) {
                 showImageLightbox_066(url)
             }
         }
 
         ivGambar_066.setOnClickListener {
-            val url = FormatUtils_066.buildImageUrl_066(currentOrder_066?.fileGambar)
+            val url = FormatUtils_066.buildImageUrl_066(currentOrder_066?.buktiPembayaran)
             if (!url.isNullOrBlank()) {
                 showImageLightbox_066(url)
             }
@@ -246,7 +255,7 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                 is UiState_058.Success_058 -> {
                     progressDetail_066.visibility = View.GONE
                     btnUploadSusulan_066.isEnabled = true
-                    Toast.makeText(this, "Lampiran gambar berhasil diunggah", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Bukti pembayaran berhasil diunggah", Toast.LENGTH_SHORT).show()
                     viewModel_066.loadDetailPesanan_066(pesananId_066)
                 }
                 is UiState_058.Error_058 -> {
@@ -264,7 +273,8 @@ class DetailPesananActivity_066 : AppCompatActivity() {
         tvNama_066.text = order.namaPelanggan ?: "-"
         tvNoHp_066.text = order.noHpPelanggan ?: "-"
         tvTanggal_066.text = FormatUtils_066.formatTanggal_066(order.createdAt)
-        tvCatatan_066.text = order.catatanCetak?.takeIf { it.isNotBlank() } ?: "Tidak ada catatan tambahan."
+        tvMetodeBayar_066.text = order.metodePembayaran?.takeIf { it.isNotBlank() } ?: "Bayar di Toko"
+        tvCatatan_066.text = order.catatan?.takeIf { it.isNotBlank() } ?: "Tidak ada catatan tambahan."
         tvTotal_066.text = FormatUtils_066.formatRupiah_066(order.totalHarga)
 
         styleStatusBadge_066(order.statusPesanan)
@@ -294,8 +304,12 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                     setTextColor(ContextCompat.getColor(this@DetailPesananActivity_066, R.color.on_surface_058))
                     textSize = 14f
                 }
+                val specParts = mutableListOf(item.kategori)
+                if (!item.ukuranKertas.isNullOrBlank()) specParts.add(item.ukuranKertas)
+                if (!item.ketebalanKertas.isNullOrBlank()) specParts.add("${item.ketebalanKertas} gsm")
+                specParts.add("${FormatUtils_066.formatRupiah_066(item.hargaSatuan)}/unit")
                 val specTv = TextView(this).apply {
-                    text = "${item.kategori} • ${item.spesifikasi}"
+                    text = specParts.joinToString(" • ")
                     setTextColor(ContextCompat.getColor(this@DetailPesananActivity_066, R.color.on_surface_variant_058))
                     textSize = 12f
                 }
@@ -312,8 +326,83 @@ class DetailPesananActivity_066 : AppCompatActivity() {
             }
         }
 
-        // Lampiran gambar
-        val imageUrl = FormatUtils_066.buildImageUrl_066(order.fileGambar)
+        // File dokumen cetak dari tabel dokumen_pesanan (1:N)
+        val docList = order.dokumen.orEmpty()
+        containerDetailDokumen_066.removeAllViews()
+        if (docList.isNotEmpty()) {
+            cardDetailDokumen_066.visibility = View.VISIBLE
+            tvDetailDokumenHeader_066.text = if (docList.size > 1) {
+                "File Dokumen Cetak (${docList.size} file)"
+            } else {
+                "File Dokumen Cetak"
+            }
+            val density = resources.displayMetrics.density
+            docList.forEachIndexed { index, doc ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setBackgroundResource(R.drawable.bg_card_058)
+                    val pad = (10 * density).toInt()
+                    setPadding(pad, pad, pad, pad)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        if (index > 0) topMargin = (8 * density).toInt()
+                    }
+                }
+                val icon = ImageView(this).apply {
+                    setImageResource(R.drawable.ic_doc_file_066)
+                    val sz = (24 * density).toInt()
+                    layoutParams = LinearLayout.LayoutParams(sz, sz)
+                }
+                val pageSuffix = doc.jumlahHalaman?.takeIf { it > 0 }?.let { " ($it hal)" } ?: ""
+                val nameTv = TextView(this).apply {
+                    text = "${index + 1}. ${doc.namaFile}$pageSuffix"
+                    setTextColor(ContextCompat.getColor(this@DetailPesananActivity_066, R.color.on_surface_058))
+                    textSize = 13f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = (10 * density).toInt()
+                        marginEnd = (8 * density).toInt()
+                    }
+                }
+                val openBtn = TextView(this).apply {
+                    text = "Buka"
+                    setTextColor(ContextCompat.getColor(this@DetailPesananActivity_066, R.color.primary_058))
+                    textSize = 12f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setBackgroundResource(R.drawable.bg_outline_primary_066)
+                    val hPad = (12 * density).toInt()
+                    val vPad = (6 * density).toInt()
+                    setPadding(hPad, vPad, hPad, vPad)
+                    setOnClickListener {
+                        val docUrl = FormatUtils_066.buildImageUrl_066(doc.filePath)
+                        if (!docUrl.isNullOrBlank()) {
+                            runCatching {
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(docUrl)))
+                            }.onFailure {
+                                Toast.makeText(
+                                    this@DetailPesananActivity_066,
+                                    "Tidak ada aplikasi untuk membuka dokumen ini.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+                row.addView(icon)
+                row.addView(nameTv)
+                row.addView(openBtn)
+                containerDetailDokumen_066.addView(row)
+            }
+        } else {
+            cardDetailDokumen_066.visibility = View.GONE
+        }
+
+        // Bukti pembayaran
+        val imageUrl = FormatUtils_066.buildImageUrl_066(order.buktiPembayaran)
         if (!imageUrl.isNullOrBlank()) {
             tvNoImage_066.visibility = View.GONE
             ivGambar_066.visibility = View.VISIBLE

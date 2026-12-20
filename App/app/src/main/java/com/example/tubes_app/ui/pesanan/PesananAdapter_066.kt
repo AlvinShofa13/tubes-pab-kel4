@@ -56,7 +56,7 @@ class PesananAdapter_066(
 
             val summaryText = when {
                 !order.ringkasanItem.isNullOrBlank() -> order.ringkasanItem
-                !order.catatanCetak.isNullOrBlank() -> order.catatanCetak
+                !order.catatan.isNullOrBlank() -> order.catatan
                 else -> "Pesanan Cetak / ATK"
             }
             tvRingkasan_066.text = summaryText
