@@ -3,11 +3,13 @@ package com.example.tubes_app.data.network
 import com.example.tubes_app.data.model.BaseResponse_058
 import com.example.tubes_app.data.model.CreatePesananRequest_066
 import com.example.tubes_app.data.model.DeletePesananResponse_066
+import com.example.tubes_app.data.model.DokumenPesanan_066
 import com.example.tubes_app.data.model.KatalogOpsi_066
 import com.example.tubes_app.data.model.Pesanan_066
 import com.example.tubes_app.data.model.UpdateStatusRequest_066
 import com.example.tubes_app.data.model.UploadGambarResponse_066
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -45,6 +47,15 @@ interface PesananApiService_066 {
         @Path("id") id: Int,
         @Part gambar: MultipartBody.Part
     ): Response<BaseResponse_058<UploadGambarResponse_066>>
+
+    @Multipart
+    @POST("pesanan/{id}/upload-dokumen")
+    suspend fun uploadDokumenPesanan_066(
+        @Path("id") id: Int,
+        @Part dokumen: MultipartBody.Part,
+        @Part("nama_file") namaFile: RequestBody,
+        @Part("jumlah_halaman") jumlahHalaman: RequestBody? = null
+    ): Response<BaseResponse_058<DokumenPesanan_066>>
 
     @PUT("pesanan/{id}/status")
     suspend fun updateStatusPesanan_066(

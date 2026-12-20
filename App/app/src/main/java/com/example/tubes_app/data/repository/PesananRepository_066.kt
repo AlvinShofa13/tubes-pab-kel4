@@ -5,15 +5,18 @@ import com.example.tubes_app.data.model.BaseResponse_058
 import com.example.tubes_app.data.model.CreatePesananItemRequest_066
 import com.example.tubes_app.data.model.CreatePesananRequest_066
 import com.example.tubes_app.data.model.DeletePesananResponse_066
+import com.example.tubes_app.data.model.DokumenPesanan_066
 import com.example.tubes_app.data.model.KatalogOpsi_066
 import com.example.tubes_app.data.model.Pesanan_066
 import com.example.tubes_app.data.model.UpdateStatusRequest_066
 import com.example.tubes_app.data.model.UploadGambarResponse_066
 import com.example.tubes_app.data.network.PesananApiService_066
+import com.example.tubes_app.utils.SelectedDocumentFile_066
 import com.example.tubes_app.utils.UiState_058
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import retrofit2.Response
 import java.io.File
@@ -35,44 +38,78 @@ class PesananRepository_066(
         return safeCall_066 { apiService_066.getDetailPesanan_066(pesananId) }
     }
 
-    suspend fun createPesananWithImage_066(
-        catatanCetak: String,
+    suspend fun createPesananWithAttachments_066(
+        metodePembayaran: String = "Bayar di Toko",
+        catatan: String? = null,
         items: List<CreatePesananItemRequest_066>,
-        imageFile: File?,
-        mimeType: String?
+        ukuranKertas: String? = null,
+        ketebalanKertas: String? = null,
+        docFiles: List<SelectedDocumentFile_066> = emptyList(),
+        imageFile: File? = null,
+        imageMimeType: String? = null
     ): UiState_058<Pesanan_066> {
         val createResult_066 = safeCall_066 {
-            apiService_066.createPesanan_066(CreatePesananRequest_066(catatanCetak, items))
+            apiService_066.createPesanan_066(
+                CreatePesananRequest_066(
+                    metodePembayaran = metodePembayaran,
+                    catatan = catatan?.takeIf { it.isNotBlank() },
+                    items = items,
+                    ukuranKertas = ukuranKertas,
+                    ketebalanKertas = ketebalanKertas
+                )
+            )
         }
 
         if (createResult_066 !is UiState_058.Success_058 || createResult_066.data == null) {
             return createResult_066
         }
 
-        val createdOrder_066 = createResult_066.data
-        if (imageFile == null) {
-            return createResult_066
+        var updatedOrder_066 = createResult_066.data
+
+        if (docFiles.isNotEmpty()) {
+            val uploadedDocs = mutableListOf<DokumenPesanan_066>()
+            for ((index, doc) in docFiles.withIndex()) {
+                val docRes = uploadDokumenPesanan_066(
+                    pesananId = updatedOrder_066.id,
+                    doc = doc
+                )
+                when (docRes) {
+                    is UiState_058.Success_058 -> {
+                        docRes.data?.let { uploadedDocs.add(it) }
+                    }
+                    is UiState_058.Error_058 -> {
+                        return UiState_058.Error_058(
+                            "Pesanan #${updatedOrder_066.kodePesanan} tersimpan, tetapi unggah dokumen ke-${index + 1} gagal: ${docRes.message}"
+                        )
+                    }
+                    is UiState_058.Loading_058 -> Unit
+                }
+            }
+            updatedOrder_066 = updatedOrder_066.copy(dokumen = uploadedDocs)
         }
 
-        val uploadResult_066 = uploadGambarPesanan_066(
-            pesananId = createdOrder_066.id,
-            imageFile = imageFile,
-            mimeType = mimeType ?: "image/jpeg"
-        )
-
-        return when (uploadResult_066) {
-            is UiState_058.Success_058 -> {
-                UiState_058.Success_058(
-                    createdOrder_066.copy(fileGambar = uploadResult_066.data?.fileGambar)
-                )
+        if (imageFile != null) {
+            val imgRes = uploadGambarPesanan_066(
+                pesananId = updatedOrder_066.id,
+                imageFile = imageFile,
+                mimeType = imageMimeType ?: "image/jpeg"
+            )
+            when (imgRes) {
+                is UiState_058.Success_058 -> {
+                    updatedOrder_066 = updatedOrder_066.copy(
+                        buktiPembayaran = imgRes.data?.buktiPembayaran
+                    )
+                }
+                is UiState_058.Error_058 -> {
+                    return UiState_058.Error_058(
+                        "Pesanan #${updatedOrder_066.kodePesanan} tersimpan, tetapi unggah bukti pembayaran gagal: ${imgRes.message}"
+                    )
+                }
+                is UiState_058.Loading_058 -> Unit
             }
-            is UiState_058.Error_058 -> {
-                UiState_058.Error_058(
-                    "Pesanan #${createdOrder_066.kodePesanan} tersimpan, tetapi unggah gambar gagal: ${uploadResult_066.message}"
-                )
-            }
-            is UiState_058.Loading_058 -> createResult_066
         }
+
+        return UiState_058.Success_058(updatedOrder_066)
     }
 
     suspend fun uploadGambarPesanan_066(
@@ -88,6 +125,26 @@ class PesananRepository_066(
                 requestBody_066
             )
             apiService_066.uploadGambarPesanan_066(pesananId, multipart_066)
+        }
+    }
+
+    suspend fun uploadDokumenPesanan_066(
+        pesananId: Int,
+        doc: SelectedDocumentFile_066
+    ): UiState_058<DokumenPesanan_066> {
+        return safeCall_066 {
+            val requestBody_066 = doc.file.asRequestBody(
+                doc.mimeType.ifBlank { "application/pdf" }.toMediaTypeOrNull()
+            )
+            val multipart_066 = MultipartBody.Part.createFormData(
+                "dokumen",
+                doc.file.name,
+                requestBody_066
+            )
+            val namaBody = doc.displayName.toRequestBody("text/plain".toMediaTypeOrNull())
+            val halamanBody = doc.pageCount?.takeIf { it > 0 }?.toString()
+                ?.toRequestBody("text/plain".toMediaTypeOrNull())
+            apiService_066.uploadDokumenPesanan_066(pesananId, multipart_066, namaBody, halamanBody)
         }
     }
 

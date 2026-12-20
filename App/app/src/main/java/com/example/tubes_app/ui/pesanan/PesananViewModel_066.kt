@@ -10,6 +10,7 @@ import com.example.tubes_app.data.model.KatalogOpsi_066
 import com.example.tubes_app.data.model.Pesanan_066
 import com.example.tubes_app.data.model.UploadGambarResponse_066
 import com.example.tubes_app.data.repository.PesananRepository_066
+import com.example.tubes_app.utils.SelectedDocumentFile_066
 import com.example.tubes_app.utils.UiState_058
 import kotlinx.coroutines.launch
 import java.io.File
@@ -61,18 +62,26 @@ class PesananViewModel_066(
     }
 
     fun createPesanan_066(
-        catatanCetak: String,
+        metodePembayaran: String = "Bayar di Toko",
+        catatan: String? = null,
         items: List<CreatePesananItemRequest_066>,
-        imageFile: File?,
-        mimeType: String?
+        ukuranKertas: String? = null,
+        ketebalanKertas: String? = null,
+        docFiles: List<SelectedDocumentFile_066> = emptyList(),
+        imageFile: File? = null,
+        imageMimeType: String? = null
     ) {
         _createPesananState_066.value = UiState_058.Loading_058
         viewModelScope.launch {
-            _createPesananState_066.value = repository_066.createPesananWithImage_066(
-                catatanCetak = catatanCetak,
+            _createPesananState_066.value = repository_066.createPesananWithAttachments_066(
+                metodePembayaran = metodePembayaran,
+                catatan = catatan,
                 items = items,
+                ukuranKertas = ukuranKertas,
+                ketebalanKertas = ketebalanKertas,
+                docFiles = docFiles,
                 imageFile = imageFile,
-                mimeType = mimeType
+                imageMimeType = imageMimeType
             )
         }
     }
