@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./src/routes/authRoutes');
+const katalogRoutes = require('./src/routes/katalogRoutes');
 const pesananRoutes = require('./src/routes/pesananRoutes');
 const { sendSuccess, sendError } = require('./src/utils/responseHelper');
 
@@ -31,6 +32,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api', authRoutes);
+app.use('/api/katalog', katalogRoutes);
 app.use('/api', pesananRoutes);
 
 app.use((req, res) => {
