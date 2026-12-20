@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.example.tubes_app.R
 import com.example.tubes_app.ui.pesanan.BuatPesananActivity_066
+import com.example.tubes_app.ui.pesanan.PesanAtkActivity_066
 import com.example.tubes_app.ui.pesanan.PesananSayaActivity_066
 import com.example.tubes_app.utils.ViewModelFactory_058
 
@@ -37,6 +38,9 @@ class HomePelangganActivity_058 : AppCompatActivity() {
         }
         findViewById<LinearLayout>(R.id.navPesanCetakHome_066).setOnClickListener {
             startActivity(Intent(this, BuatPesananActivity_066::class.java))
+        }
+        findViewById<LinearLayout>(R.id.navPesanAtkHome_066).setOnClickListener {
+            startActivity(Intent(this, PesanAtkActivity_066::class.java))
         }
         findViewById<LinearLayout>(R.id.navRiwayatHome_066).setOnClickListener {
             startActivity(Intent(this, PesananSayaActivity_066::class.java))

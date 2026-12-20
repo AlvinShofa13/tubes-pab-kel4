@@ -46,6 +46,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.pesanan.PesanAtkActivity_066"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.pesanan.PesananSayaActivity_066"
             android:exported="false" />
         <activity

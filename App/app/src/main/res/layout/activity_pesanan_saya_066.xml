@@ -190,9 +190,9 @@
         android:layout_height="wrap_content"
         android:background="@color/surface_058"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="6dp"
         android:paddingTop="8dp"
-        android:paddingEnd="12dp"
+        android:paddingEnd="6dp"
         android:paddingBottom="10dp">
 
         <LinearLayout
@@ -209,13 +209,13 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="14dp"
+                android:paddingStart="10dp"
                 android:paddingTop="4dp"
-                android:paddingEnd="14dp"
+                android:paddingEnd="10dp"
                 android:paddingBottom="4dp"
                 android:text="Katalog"
                 android:textColor="@color/on_surface_variant_058"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -233,13 +233,37 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="14dp"
+                android:paddingStart="10dp"
                 android:paddingTop="4dp"
-                android:paddingEnd="14dp"
+                android:paddingEnd="10dp"
                 android:paddingBottom="4dp"
-                android:text="Pesan Cetak"
+                android:text="Print"
                 android:textColor="@color/on_surface_variant_058"
-                android:textSize="13sp"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navPesanAtk_066"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="Keranjang"
+                android:textColor="@color/on_surface_variant_058"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -257,13 +281,13 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_badge_neutral_066"
                 android:backgroundTint="@color/primary_container_058"
-                android:paddingStart="16dp"
+                android:paddingStart="12dp"
                 android:paddingTop="4dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="12dp"
                 android:paddingBottom="4dp"
                 android:text="Riwayat"
                 android:textColor="@color/primary_058"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

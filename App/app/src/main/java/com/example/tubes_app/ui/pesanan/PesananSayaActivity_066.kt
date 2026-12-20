@@ -121,6 +121,9 @@ class PesananSayaActivity_066 : AppCompatActivity() {
         findViewById<LinearLayout>(R.id.navPesanCetak_066).setOnClickListener {
             startActivity(Intent(this, BuatPesananActivity_066::class.java))
         }
+        findViewById<LinearLayout>(R.id.navPesanAtk_066).setOnClickListener {
+            startActivity(Intent(this, PesanAtkActivity_066::class.java))
+        }
     }
 
     private fun observeViewModel_066() {
