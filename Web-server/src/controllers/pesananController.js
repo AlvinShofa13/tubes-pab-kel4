@@ -4,6 +4,24 @@ const pool = require('../config/db');
 const { sendSuccess, sendError } = require('../utils/responseHelper');
 
 const VALID_STATUS = ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai'];
+const VALID_METODE_PEMBAYARAN = ['Bayar di Toko', 'Transfer Bank', 'QRIS'];
+const MAX_DOKUMEN_PER_PESANAN = 10;
+
+// Tarif tambahan per lembar/rangkap untuk layanan Printing
+const TARIF_UKURAN_KERTAS = {
+  A5: 0,
+  A4: 0,
+  F4: 200,
+  A3: 1500,
+};
+
+const TARIF_KETEBALAN_KERTAS = {
+  '70': 0,
+  '80': 100,
+  '100': 300,
+  '160': 1500,
+  '200': 2500,
+};
 
 const removeLocalUploadIfExists = (relativeUrl) => {
   if (!relativeUrl || typeof relativeUrl !== 'string') return;
@@ -22,17 +40,33 @@ const parsePositiveInt = (value) => {
   return num;
 };
 
+// Atribut turunan (tidak disimpan di DB agar bebas redundansi)
+const formatKodePesanan = (id, createdAt) => {
+  const year = createdAt ? new Date(createdAt).getFullYear() : new Date().getFullYear();
+  return `ORD-${year}${String(id).padStart(4, '0')}`;
+};
+
 const attachItemsToOrders = async (orders) => {
   if (!orders || orders.length === 0) return [];
 
   const orderIds = orders.map((o) => o.id);
+
   const [detailRows] = await pool.query(
-    `SELECT dp.id, dp.pesanan_id, dp.katalog_id, dp.jumlah, dp.subtotal,
-            kl.nama_item, kl.kategori, kl.spesifikasi, kl.harga AS harga_satuan
+    `SELECT dp.id, dp.pesanan_id, dp.katalog_id, dp.ukuran_kertas, dp.ketebalan_kertas,
+            dp.harga_satuan, dp.jumlah,
+            kl.nama_item, kl.kategori, kl.spesifikasi
      FROM detail_pesanan dp
      JOIN katalog_layanan kl ON kl.id = dp.katalog_id
      WHERE dp.pesanan_id IN (?)
      ORDER BY dp.id ASC`,
+    [orderIds]
+  );
+
+  const [dokumenRows] = await pool.query(
+    `SELECT id, pesanan_id, nama_file, file_path, jumlah_halaman
+     FROM dokumen_pesanan
+     WHERE pesanan_id IN (?)
+     ORDER BY id ASC`,
     [orderIds]
   );
 
@@ -41,25 +75,45 @@ const attachItemsToOrders = async (orders) => {
     if (!itemsByOrder.has(row.pesanan_id)) {
       itemsByOrder.set(row.pesanan_id, []);
     }
+    const hargaSatuan = Number(row.harga_satuan);
+    const jumlah = Number(row.jumlah);
     itemsByOrder.get(row.pesanan_id).push({
       id: row.id,
       katalog_id: row.katalog_id,
       nama_item: row.nama_item,
       kategori: row.kategori,
       spesifikasi: row.spesifikasi,
-      harga_satuan: row.harga_satuan,
-      jumlah: row.jumlah,
-      subtotal: row.subtotal,
+      ukuran_kertas: row.ukuran_kertas,
+      ketebalan_kertas: row.ketebalan_kertas,
+      harga_satuan: hargaSatuan,
+      jumlah,
+      subtotal: hargaSatuan * jumlah,
+    });
+  }
+
+  const docsByOrder = new Map();
+  for (const doc of dokumenRows) {
+    if (!docsByOrder.has(doc.pesanan_id)) {
+      docsByOrder.set(doc.pesanan_id, []);
+    }
+    docsByOrder.get(doc.pesanan_id).push({
+      id: doc.id,
+      nama_file: doc.nama_file,
+      file_path: doc.file_path,
+      jumlah_halaman: doc.jumlah_halaman,
     });
   }
 
   return orders.map((order) => {
     const items = itemsByOrder.get(order.id) || [];
+    const dokumen = docsByOrder.get(order.id) || [];
     const ringkasan_item = items.map((it) => `${it.nama_item} (${it.jumlah}x)`).join(', ');
     return {
       ...order,
+      kode_pesanan: formatKodePesanan(order.id, order.created_at),
       ringkasan_item,
       items,
+      dokumen,
     };
   });
 };
@@ -105,8 +159,8 @@ const getAllPesanan = async (req, res) => {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [orders] = await pool.query(
-      `SELECT p.id, p.user_id, p.kode_pesanan, p.total_harga, p.catatan_cetak,
-              p.file_gambar, p.status_pesanan, p.created_at,
+      `SELECT p.id, p.user_id, p.total_harga, p.metode_pembayaran,
+              p.bukti_pembayaran, p.catatan, p.status_pesanan, p.created_at,
               u.nama AS nama_pelanggan, u.email AS email_pelanggan, u.no_hp AS no_hp_pelanggan
        FROM pesanan p
        JOIN users u ON u.id = p.user_id
@@ -130,8 +184,8 @@ const getPesananById = async (req, res) => {
 
   try {
     const [rows] = await pool.query(
-      `SELECT p.id, p.user_id, p.kode_pesanan, p.total_harga, p.catatan_cetak,
-              p.file_gambar, p.status_pesanan, p.created_at,
+      `SELECT p.id, p.user_id, p.total_harga, p.metode_pembayaran,
+              p.bukti_pembayaran, p.catatan, p.status_pesanan, p.created_at,
               u.nama AS nama_pelanggan, u.email AS email_pelanggan, u.no_hp AS no_hp_pelanggan
        FROM pesanan p
        JOIN users u ON u.id = p.user_id
@@ -156,14 +210,39 @@ const getPesananById = async (req, res) => {
 };
 
 const createPesanan = async (req, res) => {
-  const { catatan_cetak, items } = req.body;
+  const {
+    metode_pembayaran,
+    catatan,
+    items,
+    ukuran_kertas,
+    ketebalan_kertas,
+  } = req.body;
 
   if (!Array.isArray(items) || items.length === 0) {
     return sendError(res, 400, 'Minimal satu item layanan/ATK wajib dipilih');
   }
 
-  // Gabungkan item duplikat berdasarkan katalog_id agar stok & subtotal akurat
-  const mergedItems = new Map();
+  const metodeBayar = metode_pembayaran ? String(metode_pembayaran).trim() : 'Bayar di Toko';
+  if (!VALID_METODE_PEMBAYARAN.includes(metodeBayar)) {
+    return sendError(
+      res,
+      400,
+      `metode_pembayaran tidak valid. Pilihan: ${VALID_METODE_PEMBAYARAN.join(', ')}`
+    );
+  }
+
+  const defaultUkuran = ukuran_kertas ? String(ukuran_kertas).trim().toUpperCase() : null;
+  const defaultKetebalan = ketebalan_kertas ? String(ketebalan_kertas).trim() : null;
+
+  if (defaultUkuran && !(defaultUkuran in TARIF_UKURAN_KERTAS)) {
+    return sendError(res, 400, 'Ukuran kertas tidak valid (pilih A5, A4, F4, atau A3)');
+  }
+  if (defaultKetebalan && !(defaultKetebalan in TARIF_KETEBALAN_KERTAS)) {
+    return sendError(res, 400, 'Ketebalan kertas tidak valid (pilih 70, 80, 100, 160, atau 200)');
+  }
+
+  const normalizedItems = [];
+  const katalogIdSet = new Set();
   for (const item of items) {
     const katalogId = parsePositiveInt(item?.katalog_id);
     const jumlah = parsePositiveInt(item?.jumlah);
@@ -174,10 +253,31 @@ const createPesanan = async (req, res) => {
         'Setiap item wajib memiliki katalog_id dan jumlah berupa bilangan bulat positif'
       );
     }
-    mergedItems.set(katalogId, (mergedItems.get(katalogId) || 0) + jumlah);
+
+    const itemUkuran = item?.ukuran_kertas
+      ? String(item.ukuran_kertas).trim().toUpperCase()
+      : defaultUkuran;
+    const itemKetebalan = item?.ketebalan_kertas
+      ? String(item.ketebalan_kertas).trim()
+      : defaultKetebalan;
+
+    if (itemUkuran && !(itemUkuran in TARIF_UKURAN_KERTAS)) {
+      return sendError(res, 400, 'Ukuran kertas tidak valid (pilih A5, A4, F4, atau A3)');
+    }
+    if (itemKetebalan && !(itemKetebalan in TARIF_KETEBALAN_KERTAS)) {
+      return sendError(res, 400, 'Ketebalan kertas tidak valid (pilih 70, 80, 100, 160, atau 200)');
+    }
+
+    katalogIdSet.add(katalogId);
+    normalizedItems.push({
+      katalog_id: katalogId,
+      jumlah,
+      ukuran_kertas: itemUkuran,
+      ketebalan_kertas: itemKetebalan,
+    });
   }
 
-  const katalogIds = Array.from(mergedItems.keys());
+  const katalogIds = Array.from(katalogIdSet);
   const conn = await pool.getConnection();
 
   try {
@@ -192,17 +292,19 @@ const createPesanan = async (req, res) => {
     );
 
     const katalogMap = new Map(katalogRows.map((row) => [row.id, row]));
+    const stockUsage = new Map();
     let totalHarga = 0;
     const preparedDetails = [];
 
-    for (const [katalogId, jumlah] of mergedItems.entries()) {
-      const katalog = katalogMap.get(katalogId);
+    for (const item of normalizedItems) {
+      const katalog = katalogMap.get(item.katalog_id);
       if (!katalog) {
         await conn.rollback();
-        return sendError(res, 400, `Item katalog dengan ID ${katalogId} tidak ditemukan`);
+        return sendError(res, 400, `Item katalog dengan ID ${item.katalog_id} tidak ditemukan`);
       }
 
-      if (katalog.stok < jumlah) {
+      const usedSoFar = (stockUsage.get(item.katalog_id) || 0) + item.jumlah;
+      if (katalog.stok < usedSoFar) {
         await conn.rollback();
         return sendError(
           res,
@@ -210,56 +312,65 @@ const createPesanan = async (req, res) => {
           `Stok ${katalog.nama_item} tidak mencukupi (tersisa ${katalog.stok})`
         );
       }
+      stockUsage.set(item.katalog_id, usedSoFar);
 
-      const subtotal = Number(katalog.harga) * jumlah;
-      totalHarga += subtotal;
+      const isPrinting = katalog.kategori === 'Printing';
+      const ukuranFinal = isPrinting ? item.ukuran_kertas : null;
+      const ketebalanFinal = isPrinting ? item.ketebalan_kertas : null;
+      const extraPerUnit = isPrinting
+        ? (ukuranFinal ? TARIF_UKURAN_KERTAS[ukuranFinal] : 0) +
+          (ketebalanFinal ? TARIF_KETEBALAN_KERTAS[ketebalanFinal] : 0)
+        : 0;
+
+      const hargaSatuanEfektif = Number(katalog.harga) + extraPerUnit;
+      totalHarga += hargaSatuanEfektif * item.jumlah;
+
       preparedDetails.push({
-        katalog_id: katalogId,
-        nama_item: katalog.nama_item,
-        kategori: katalog.kategori,
-        spesifikasi: katalog.spesifikasi,
-        harga_satuan: Number(katalog.harga),
-        jumlah,
-        subtotal,
+        katalog_id: item.katalog_id,
+        ukuran_kertas: ukuranFinal,
+        ketebalan_kertas: ketebalanFinal,
+        harga_satuan: hargaSatuanEfektif,
+        jumlah: item.jumlah,
       });
     }
 
-    const tempKode = `TMP-${Date.now()}-${Math.round(Math.random() * 1e5)}`;
-    const catatanBersih = typeof catatan_cetak === 'string' ? catatan_cetak.trim() : '';
+    const catatanBersih = typeof catatan === 'string' ? catatan.trim().slice(0, 500) : '';
 
     const [insertRes] = await conn.query(
-      `INSERT INTO pesanan (user_id, kode_pesanan, total_harga, catatan_cetak, file_gambar, status_pesanan)
-       VALUES (?, ?, ?, ?, NULL, 'Menunggu')`,
-      [req.user.id, tempKode, totalHarga, catatanBersih || null]
+      `INSERT INTO pesanan (user_id, total_harga, metode_pembayaran, bukti_pembayaran, catatan, status_pesanan)
+       VALUES (?, ?, ?, NULL, ?, 'Menunggu')`,
+      [req.user.id, totalHarga, metodeBayar, catatanBersih || null]
     );
 
     const pesananId = insertRes.insertId;
-    const year = new Date().getFullYear();
-    const kodePesanan = `ORD-${year}${String(pesananId).padStart(4, '0')}`;
-
-    await conn.query('UPDATE pesanan SET kode_pesanan = ? WHERE id = ?', [
-      kodePesanan,
-      pesananId,
-    ]);
 
     for (const detail of preparedDetails) {
       await conn.query(
-        `INSERT INTO detail_pesanan (pesanan_id, katalog_id, jumlah, subtotal)
-         VALUES (?, ?, ?, ?)`,
-        [pesananId, detail.katalog_id, detail.jumlah, detail.subtotal]
+        `INSERT INTO detail_pesanan (pesanan_id, katalog_id, ukuran_kertas, ketebalan_kertas, harga_satuan, jumlah)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          pesananId,
+          detail.katalog_id,
+          detail.ukuran_kertas,
+          detail.ketebalan_kertas,
+          detail.harga_satuan,
+          detail.jumlah,
+        ]
       );
+    }
 
+    for (const [katalogId, totalUsed] of stockUsage.entries()) {
       await conn.query('UPDATE katalog_layanan SET stok = stok - ? WHERE id = ?', [
-        detail.jumlah,
-        detail.katalog_id,
+        totalUsed,
+        katalogId,
       ]);
     }
 
     await conn.commit();
 
     const [createdRows] = await pool.query(
-      `SELECT p.id, p.user_id, p.kode_pesanan, p.total_harga, p.catatan_cetak,
-              p.file_gambar, p.status_pesanan, p.created_at,
+      `SELECT p.id, p.user_id, p.total_harga, p.metode_pembayaran,
+              p.bukti_pembayaran, p.catatan, p.status_pesanan, p.created_at,
               u.nama AS nama_pelanggan, u.email AS email_pelanggan, u.no_hp AS no_hp_pelanggan
        FROM pesanan p
        JOIN users u ON u.id = p.user_id
@@ -287,12 +398,12 @@ const uploadGambarPesanan = async (req, res) => {
   }
 
   if (!req.file) {
-    return sendError(res, 400, 'File gambar wajib diunggah pada field gambar');
+    return sendError(res, 400, 'File bukti pembayaran wajib diunggah pada field gambar');
   }
 
   try {
     const [rows] = await pool.query(
-      'SELECT id, user_id, kode_pesanan, file_gambar FROM pesanan WHERE id = ?',
+      'SELECT id, user_id, bukti_pembayaran, created_at FROM pesanan WHERE id = ?',
       [pesananId]
     );
 
@@ -304,12 +415,12 @@ const uploadGambarPesanan = async (req, res) => {
     const order = rows[0];
     if (req.user.role !== 'admin' && order.user_id !== req.user.id) {
       removeLocalUploadIfExists(uploadedPath);
-      return sendError(res, 403, 'Akses ditolak: Anda tidak dapat mengunggah gambar untuk pesanan ini');
+      return sendError(res, 403, 'Akses ditolak: Anda tidak dapat mengunggah bukti untuk pesanan ini');
     }
 
-    const oldFile = order.file_gambar;
+    const oldFile = order.bukti_pembayaran;
 
-    await pool.query('UPDATE pesanan SET file_gambar = ? WHERE id = ?', [
+    await pool.query('UPDATE pesanan SET bukti_pembayaran = ? WHERE id = ?', [
       uploadedPath,
       pesananId,
     ]);
@@ -318,14 +429,82 @@ const uploadGambarPesanan = async (req, res) => {
       removeLocalUploadIfExists(oldFile);
     }
 
-    return sendSuccess(res, 200, 'Gambar lampiran pesanan berhasil diunggah', {
+    return sendSuccess(res, 200, 'Bukti pembayaran berhasil diunggah', {
       id: order.id,
-      kode_pesanan: order.kode_pesanan,
-      file_gambar: uploadedPath,
+      kode_pesanan: formatKodePesanan(order.id, order.created_at),
+      bukti_pembayaran: uploadedPath,
     });
   } catch (err) {
     removeLocalUploadIfExists(uploadedPath);
-    return sendError(res, 500, 'Gagal menyimpan gambar pesanan');
+    return sendError(res, 500, 'Gagal menyimpan bukti pembayaran');
+  }
+};
+
+const uploadDokumenPesanan = async (req, res) => {
+  const pesananId = parsePositiveInt(req.params.id);
+  const uploadedPath = req.file ? `/uploads/dokumen/${req.file.filename}` : null;
+
+  if (!pesananId) {
+    removeLocalUploadIfExists(uploadedPath);
+    return sendError(res, 400, 'ID pesanan tidak valid');
+  }
+
+  if (!req.file) {
+    return sendError(res, 400, 'File dokumen wajib diunggah pada field dokumen');
+  }
+
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, user_id, created_at FROM pesanan WHERE id = ?',
+      [pesananId]
+    );
+
+    if (rows.length === 0) {
+      removeLocalUploadIfExists(uploadedPath);
+      return sendError(res, 404, 'Pesanan tidak ditemukan');
+    }
+
+    const order = rows[0];
+    if (req.user.role !== 'admin' && order.user_id !== req.user.id) {
+      removeLocalUploadIfExists(uploadedPath);
+      return sendError(res, 403, 'Akses ditolak: Anda tidak dapat mengunggah dokumen untuk pesanan ini');
+    }
+
+    const [[countRow]] = await pool.query(
+      'SELECT COUNT(*) AS total FROM dokumen_pesanan WHERE pesanan_id = ?',
+      [pesananId]
+    );
+    if (Number(countRow.total) >= MAX_DOKUMEN_PER_PESANAN) {
+      removeLocalUploadIfExists(uploadedPath);
+      return sendError(
+        res,
+        400,
+        `Maksimal ${MAX_DOKUMEN_PER_PESANAN} file dokumen per pesanan`
+      );
+    }
+
+    const namaFile = (req.body?.nama_file || req.file.originalname || req.file.filename)
+      .toString()
+      .trim()
+      .slice(0, 255);
+    const jumlahHalaman = parsePositiveInt(req.body?.jumlah_halaman);
+
+    const [insertRes] = await pool.query(
+      `INSERT INTO dokumen_pesanan (pesanan_id, nama_file, file_path, jumlah_halaman)
+       VALUES (?, ?, ?, ?)`,
+      [pesananId, namaFile, uploadedPath, jumlahHalaman]
+    );
+
+    return sendSuccess(res, 200, 'File dokumen cetak berhasil diunggah', {
+      id: insertRes.insertId,
+      pesanan_id: order.id,
+      nama_file: namaFile,
+      file_path: uploadedPath,
+      jumlah_halaman: jumlahHalaman,
+    });
+  } catch (err) {
+    removeLocalUploadIfExists(uploadedPath);
+    return sendError(res, 500, 'Gagal menyimpan file dokumen cetak');
   }
 };
 
@@ -357,8 +536,8 @@ const updateStatusPesanan = async (req, res) => {
     ]);
 
     const [rows] = await pool.query(
-      `SELECT p.id, p.user_id, p.kode_pesanan, p.total_harga, p.catatan_cetak,
-              p.file_gambar, p.status_pesanan, p.created_at,
+      `SELECT p.id, p.user_id, p.total_harga, p.metode_pembayaran,
+              p.bukti_pembayaran, p.catatan, p.status_pesanan, p.created_at,
               u.nama AS nama_pelanggan, u.email AS email_pelanggan, u.no_hp AS no_hp_pelanggan
        FROM pesanan p
        JOIN users u ON u.id = p.user_id
@@ -384,7 +563,7 @@ const deletePesanan = async (req, res) => {
     await conn.beginTransaction();
 
     const [rows] = await conn.query(
-      'SELECT id, kode_pesanan, file_gambar, status_pesanan FROM pesanan WHERE id = ? FOR UPDATE',
+      'SELECT id, bukti_pembayaran, status_pesanan, created_at FROM pesanan WHERE id = ? FOR UPDATE',
       [pesananId]
     );
 
@@ -395,7 +574,11 @@ const deletePesanan = async (req, res) => {
 
     const order = rows[0];
 
-    // Kembalikan stok katalog jika pesanan dibatalkan sebelum selesai
+    const [dokRows] = await conn.query(
+      'SELECT file_path FROM dokumen_pesanan WHERE pesanan_id = ?',
+      [pesananId]
+    );
+
     if (order.status_pesanan !== 'Selesai') {
       const [details] = await conn.query(
         'SELECT katalog_id, jumlah FROM detail_pesanan WHERE pesanan_id = ?',
@@ -412,11 +595,14 @@ const deletePesanan = async (req, res) => {
     await conn.query('DELETE FROM pesanan WHERE id = ?', [pesananId]);
     await conn.commit();
 
-    removeLocalUploadIfExists(order.file_gambar);
+    removeLocalUploadIfExists(order.bukti_pembayaran);
+    for (const d of dokRows) {
+      removeLocalUploadIfExists(d.file_path);
+    }
 
     return sendSuccess(res, 200, 'Pesanan berhasil dibatalkan dan dihapus', {
       id: order.id,
-      kode_pesanan: order.kode_pesanan,
+      kode_pesanan: formatKodePesanan(order.id, order.created_at),
     });
   } catch (err) {
     await conn.rollback();
@@ -432,6 +618,7 @@ module.exports = {
   getPesananById,
   createPesanan,
   uploadGambarPesanan,
+  uploadDokumenPesanan,
   updateStatusPesanan,
   deletePesanan,
 };

@@ -4,3 +4,5 @@ npm-debug.log*
 *.log
 uploads/pesanan/*
 !uploads/pesanan/.gitkeep
+uploads/dokumen/*
+!uploads/dokumen/.gitkeep
