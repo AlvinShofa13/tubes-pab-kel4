@@ -26,14 +26,42 @@
             android:padding="8dp"
             android:src="@drawable/ic_arrow_back_066" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Buat Pesanan Baru"
-            android:textColor="@color/on_surface_058"
-            android:textSize="18sp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pesan Print &amp; Jilid"
+                android:textColor="@color/on_surface_058"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Fotocopy, Printing &amp; Penjilidan"
+                android:textColor="@color/on_surface_variant_058"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnKePesanAtk_066"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_outline_primary_066"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Keranjang ATK"
+            android:textColor="@color/primary_058"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -66,7 +94,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Info: Pesanan diambil langsung di Fotocopy Rangkuti (Self-Pickup, tidak tersedia jasa antar)."
+                    android:text="Info: Pesanan cetak diambil langsung di Fotocopy Rangkuti (Self-Pickup, tanpa jasa antar)."
                     android:textColor="@color/on_secondary_container_058"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -106,7 +134,7 @@
                 android:layout_marginTop="12dp"
                 android:visibility="gone" />
 
-            <!-- Card 1: Pilih Layanan & Spesifikasi Cetak -->
+            <!-- Card 1: Spesifikasi Cetak (Khusus Printing) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -118,7 +146,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Spesifikasi Cetak &amp; Layanan"
+                    android:text="Spesifikasi Cetak"
                     android:textColor="@color/on_surface_058"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -127,7 +155,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:text="Layanan / Produk Utama"
+                    android:text="Jenis Layanan Print"
                     android:textColor="@color/on_surface_058"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -217,15 +245,16 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Jumlah / Rangkap"
+                            android:text="Jumlah Lembar / Rangkap"
                             android:textColor="@color/on_surface_058"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvTarifPerLembar_066"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Jumlah lembar, rangkap, atau item"
+                            android:text="Tarif per lembar: Rp 0"
                             android:textColor="@color/on_surface_variant_058"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -277,7 +306,91 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Card 2: Layanan Penjilidan -->
+            <!-- Card 2: Upload File yang Mau Di-Print -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_card_white_066"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Upload File Dokumen Cetak"
+                    android:textColor="@color/on_surface_058"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_upload_dashed_066"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_circle_primary_066">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_doc_file_066" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="PDF, DOC, DOCX, JPG, atau PNG (bisa lebih dari 1 file, maks. 10 MB/file)"
+                        android:textColor="@color/on_surface_variant_058"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnPilihDokumen_066"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_outline_primary_066"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:text="+ Tambah File Dokumen"
+                        android:textColor="@color/primary_058"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Ringkasan & Daftar Dokumen Terpilih -->
+                <TextView
+                    android:id="@+id/tvRingkasanDokumen_066"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/primary_058"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/containerDokumenList_066"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Card 3: Layanan Penjilidan -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -318,7 +431,7 @@
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- Card 3: Catatan Tambahan -->
+            <!-- Card 4: Catatan Tambahan -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -338,7 +451,7 @@
                 <EditText
                     android:id="@+id/etCatatanTambahan_066"
                     android:layout_width="match_parent"
-                    android:layout_height="96dp"
+                    android:layout_height="90dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_input_box_066"
                     android:gravity="top|start"
@@ -350,7 +463,7 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- Card 4: Unggah Referensi / Bukti Bayar -->
+            <!-- Card 5: Metode Pembayaran & Bukti Bayar -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -363,10 +476,156 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Unggah Referensi / Bukti Bayar"
+                    android:text="Metode Pembayaran (Pick-Up)"
                     android:textColor="@color/on_surface_058"
                     android:textSize="16sp"
                     android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/rgMetodeBayar_066"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical">
+
+                    <RadioButton
+                        android:id="@+id/rbBayarToko_066"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="Bayar di Toko (Tunai saat Pick-Up)"
+                        android:textColor="@color/on_surface_058"
+                        android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbTransferBank_066"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Transfer Bank (No. Rekening)"
+                        android:textColor="@color/on_surface_058"
+                        android:textSize="13sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbQris_066"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="QRIS Fotocopy Rangkuti"
+                        android:textColor="@color/on_surface_058"
+                        android:textSize="13sp" />
+                </RadioGroup>
+
+                <!-- Info Rekening Transfer Bank -->
+                <LinearLayout
+                    android:id="@+id/layoutInfoTransfer_066"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_banner_058"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Transfer Bank BCA"
+                            android:textColor="@color/on_secondary_container_058"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="monospace"
+                            android:text="1234-5678-90"
+                            android:textColor="@color/on_surface_058"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="a.n. Fotocopy Rangkuti"
+                            android:textColor="@color/on_secondary_container_058"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnSalinRekening_066"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_outline_primary_066"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Salin"
+                        android:textColor="@color/primary_058"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Info QRIS -->
+                <LinearLayout
+                    android:id="@+id/layoutInfoQris_066"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_banner_058"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@color/white"
+                        android:contentDescription="Kode QRIS Fotocopy Rangkuti"
+                        android:padding="4dp"
+                        android:src="@drawable/ic_qris_066" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="QRIS Fotocopy Rangkuti"
+                            android:textColor="@color/on_surface_058"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="NMID: ID1024000012345"
+                            android:textColor="@color/on_secondary_container_058"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Scan via e-wallet / m-banking lalu unggah bukti bayar di bawah."
+                            android:textColor="@color/on_secondary_container_058"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -391,10 +650,12 @@
                     </FrameLayout>
 
                     <TextView
+                        android:id="@+id/tvHintBuktiBayar_066"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Format JPG/PNG, maksimal 5 MB"
+                        android:gravity="center"
+                        android:text="Lampiran Referensi Cetak — Opsional (JPG/PNG, maks. 5 MB)"
                         android:textColor="@color/on_surface_variant_058"
                         android:textSize="12sp" />
 
@@ -526,7 +787,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Kirim Pesanan (Ambil di Toko)" />
+            android:text="Kirim Pesanan Print (Ambil di Toko)" />
     </LinearLayout>
 
 </LinearLayout>
