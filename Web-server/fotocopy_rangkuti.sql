@@ -24,28 +24,40 @@ CREATE TABLE IF NOT EXISTS katalog_layanan (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 3. Tabel pesanan
+-- 3. Tabel pesanan (3NF: tanpa kode_pesanan redundan & tanpa atribut kertas di header)
 CREATE TABLE IF NOT EXISTS pesanan (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
-  kode_pesanan VARCHAR(50) NOT NULL UNIQUE,
   total_harga INT NOT NULL,
-  catatan_cetak TEXT,
-  file_gambar VARCHAR(255) NULL,
+  metode_pembayaran ENUM('Bayar di Toko', 'Transfer Bank', 'QRIS') NOT NULL DEFAULT 'Bayar di Toko',
+  bukti_pembayaran VARCHAR(255) NULL,
+  catatan VARCHAR(500) NULL,
   status_pesanan ENUM('Menunggu', 'Diproses', 'Siap Diambil', 'Selesai') NOT NULL DEFAULT 'Menunggu',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pesanan_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 4. Tabel detail_pesanan
+-- 4. Tabel detail_pesanan (3NF: atribut kertas di level item, harga_satuan snapshot, tanpa subtotal turunan)
 CREATE TABLE IF NOT EXISTS detail_pesanan (
   id INT AUTO_INCREMENT PRIMARY KEY,
   pesanan_id INT NOT NULL,
   katalog_id INT NOT NULL,
+  ukuran_kertas VARCHAR(10) NULL,
+  ketebalan_kertas VARCHAR(10) NULL,
+  harga_satuan INT NOT NULL,
   jumlah INT NOT NULL,
-  subtotal INT NOT NULL,
   CONSTRAINT fk_detail_pesanan FOREIGN KEY (pesanan_id) REFERENCES pesanan(id) ON DELETE CASCADE,
   CONSTRAINT fk_detail_katalog FOREIGN KEY (katalog_id) REFERENCES katalog_layanan(id) ON DELETE RESTRICT
+);
+
+-- 5. Tabel dokumen_pesanan (1:N dari pesanan untuk multi-dokumen cetak & auto-count halaman)
+CREATE TABLE IF NOT EXISTS dokumen_pesanan (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  pesanan_id INT NOT NULL,
+  nama_file VARCHAR(255) NOT NULL,
+  file_path VARCHAR(255) NOT NULL,
+  jumlah_halaman INT NULL,
+  CONSTRAINT fk_dokumen_pesanan FOREIGN KEY (pesanan_id) REFERENCES pesanan(id) ON DELETE CASCADE
 );
 
 -- Seed Data: Akun Admin & Pelanggan (password: password)
