@@ -28,4 +28,11 @@
     <color name="on_error_058">#FFFFFF</color>
     <color name="error_container_058">#FFDAD6</color>
     <color name="on_error_container_058">#410002</color>
+
+    <!-- Token tambahan untuk status Modul 3 (_066) -->
+    <color name="on_success_container_066">#003914</color>
+    <color name="success_card_bg_066">#F1FDF5</color>
+    <color name="on_warning_066">#261900</color>
+    <color name="warning_container_066">#FFEFD6</color>
+    <color name="on_warning_container_066">#412D00</color>
 </resources>

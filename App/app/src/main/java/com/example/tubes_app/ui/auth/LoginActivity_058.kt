@@ -1,6 +1,8 @@
 package com.example.tubes_app.ui.auth
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -9,6 +11,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.example.tubes_app.R
 import com.example.tubes_app.utils.UiState_058
 import com.example.tubes_app.utils.ViewModelFactory_058
@@ -34,6 +38,13 @@ class LoginActivity_058 : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_login_058)
+
+        if (Build.VERSION.SDK_INT >= 37) {
+            val localNetPerm = "android.permission.ACCESS_LOCAL_NETWORK"
+            if (ContextCompat.checkSelfPermission(this, localNetPerm) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(localNetPerm), 1066)
+            }
+        }
 
         etEmail_058 = findViewById(R.id.etEmail_058)
         etPassword_058 = findViewById(R.id.etPassword_058)
