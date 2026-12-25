@@ -14,6 +14,11 @@ class AuthInterceptor_058(private val sessionManager_058: SessionManager_058) : 
             requestBuilder.addHeader("Authorization", "Bearer $token_058")
         }
 
-        return chain.proceed(requestBuilder.build())
+        val response = chain.proceed(requestBuilder.build())
+        if (response.code == 401 && !token_058.isNullOrEmpty()) {
+            // Sesi kedaluwarsa/tidak valid: bersihkan token lokal agar UI diarahkan ulang ke Login.
+            sessionManager_058.clearSession_058()
+        }
+        return response
     }
 }

@@ -75,6 +75,7 @@ SELECT * FROM (
   UNION ALL SELECT 'Print Poster A3', 'Printing', 'Art Paper A3 150 gsm', 5000, 500, NULL
   UNION ALL SELECT 'Jilid Spiral Kawat', 'Penjilidan', 'Maksimal 100 lembar + Cover Mika', 12000, 200, NULL
   UNION ALL SELECT 'Jilid Soft Cover', 'Penjilidan', 'Skripsi/Laporan + Laminasi Doff', 25000, 150, NULL
+  UNION ALL SELECT 'Jilid Hard Cover', 'Penjilidan', 'Cover Keras + Emas/Emboss', 45000, 100, NULL
   UNION ALL SELECT 'Pulpen Gel Hitam 0.5mm', 'ATK', 'Tinta cepat kering', 3500, 120, NULL
   UNION ALL SELECT 'Buku Tulis 58 Lembar', 'ATK', 'Ukuran Kuarto', 4500, 80, NULL
 ) AS seed

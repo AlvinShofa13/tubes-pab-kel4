@@ -27,6 +27,7 @@ import com.example.tubes_app.data.model.CreatePesananItemRequest_066
 import com.example.tubes_app.data.model.KatalogOpsi_066
 import com.example.tubes_app.ui.auth.HomePelangganActivity_058
 import com.example.tubes_app.ui.auth.LoginActivity_058
+import com.example.tubes_app.ui.utils.CustomerNavUtils_058
 import com.example.tubes_app.utils.FormatUtils_066
 import com.example.tubes_app.utils.PesananViewModelFactory_066
 import com.example.tubes_app.utils.SelectedImageFile_066
@@ -108,6 +109,7 @@ class PesanAtkActivity_066 : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        CustomerNavUtils_058.perbaruiStatusLogin_058(this)
         cartItems_066 = KeranjangAtkManager_066.getItems_066(this)
         renderCart_066()
     }
@@ -144,6 +146,8 @@ class PesanAtkActivity_066 : AppCompatActivity() {
 
     private fun setupListeners_066() {
         findViewById<ImageButton>(R.id.btnBack_066).setOnClickListener { finish() }
+
+        CustomerNavUtils_058.setup_058(this, CustomerNavUtils_058.Tab_058.PESAN_CETAK)
 
         findViewById<Button>(R.id.btnPilihProdukAtkEmpty_066).setOnClickListener {
             startActivity(Intent(this, HomePelangganActivity_058::class.java).apply {
@@ -241,6 +245,10 @@ class PesanAtkActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressAtk_066.visibility = View.GONE
                     swipeRefreshAtk_066.isRefreshing = false
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -267,6 +275,10 @@ class PesanAtkActivity_066 : AppCompatActivity() {
                 }
                 is UiState_058.Error_058 -> {
                     setCheckoutLoading_066(false)
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 }
             }
@@ -325,6 +337,13 @@ class PesanAtkActivity_066 : AppCompatActivity() {
         progressSubmitAtk_066.visibility = if (loading) View.VISIBLE else View.GONE
         btnCheckoutAtk_066.isEnabled = !loading && cartItems_066.isNotEmpty()
         btnCheckoutAtk_066.text = if (loading) "Memproses..." else "Checkout ATK"
+    }
+
+    private fun redirectToLogin_066() {
+        startActivity(Intent(this, LoginActivity_058::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 
     override fun onDestroy() {

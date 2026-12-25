@@ -6,3 +6,5 @@ uploads/pesanan/*
 !uploads/pesanan/.gitkeep
 uploads/dokumen/*
 !uploads/dokumen/.gitkeep
+uploads/katalog/*
+!uploads/katalog/.gitkeep

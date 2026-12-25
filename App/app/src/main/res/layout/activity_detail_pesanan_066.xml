@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_container_low_058"
@@ -111,9 +112,17 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_person_058" />
+
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:text="Informasi Pelanggan"
                             android:textColor="@color/on_surface_058"
@@ -264,13 +273,30 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Spesifikasi Pesanan"
-                        android:textColor="@color/on_surface_058"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_print_058"
+                            app:tint="@color/primary_058" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="Spesifikasi Pesanan"
+                            android:textColor="@color/on_surface_058"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/containerDetailItems_066"
@@ -375,13 +401,29 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Bukti Pembayaran"
-                        android:textColor="@color/on_surface_058"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_image_058" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="Lampiran / Bukti Pembayaran"
+                            android:textColor="@color/on_surface_058"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvNoImage_066"
@@ -401,12 +443,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="190dp"
                         android:layout_marginTop="10dp"
-                        android:background="@color/surface_container_high_058"
+                        android:background="@drawable/bg_thumbnail_058"
+                        android:clipToOutline="true"
                         android:contentDescription="Bukti pembayaran pesanan"
                         android:scaleType="centerCrop"
                         android:visibility="gone" />
 
-                    <TextView
+                    <LinearLayout
                         android:id="@+id/btnPerbesarGambar_066"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
@@ -415,13 +458,28 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Perbesar Bukti Pembayaran"
-                        android:textColor="@color/primary_058"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
+                        android:orientation="horizontal"
+                        android:visibility="gone">
 
-                    <TextView
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_zoom_in_058"
+                            app:tint="@color/primary_058" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Perbesar Gambar"
+                            android:textColor="@color/primary_058"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/btnUploadSusulan_066"
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
@@ -430,11 +488,26 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Unggah / Ganti Bukti Pembayaran"
-                        android:textColor="@color/primary_058"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_upload_file_058"
+                            app:tint="@color/primary_058" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Unggah / Ganti Bukti Pembayaran"
+                            android:textColor="@color/primary_058"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Card 4: Kontrol Status (Khusus Admin) -->
@@ -471,6 +544,16 @@
                             android:layout_height="match_parent" />
                     </FrameLayout>
 
+                    <TextView
+                        android:id="@+id/tvAdminLockedNote_066"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Pesanan sudah Selesai. Status tidak dapat diubah dan pesanan tidak dapat dibatalkan."
+                        android:textColor="@color/on_surface_variant_058"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
                     <ProgressBar
                         android:id="@+id/progressAdminAction_066"
                         android:layout_width="wrap_content"
@@ -482,23 +565,46 @@
                     <Button
                         android:id="@+id/btnSimpanStatus_066"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="52dp"
                         android:layout_marginTop="14dp"
-                        android:text="Simpan Status" />
+                        android:backgroundTint="@color/primary_058"
+                        android:text="Simpan Status"
+                        android:textColor="@color/on_primary_058"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:icon="@drawable/ic_save_058"
+                        app:iconGravity="textStart"
+                        app:iconSize="18dp"
+                        app:iconTint="@color/on_primary_058" />
 
-                    <TextView
+                    <LinearLayout
                         android:id="@+id/btnBatalkanPesanan_066"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                        android:layout_height="52dp"
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_outline_error_066"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:text="Batalkan Pesanan"
-                        android:textColor="@color/error_058"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_cancel_058"
+                            app:tint="@color/error_058" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Batalkan Pesanan"
+                            android:textColor="@color/error_058"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
             </LinearLayout>

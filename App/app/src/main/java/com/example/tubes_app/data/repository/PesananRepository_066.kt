@@ -179,7 +179,12 @@ class PesananRepository_066(
             if (response_066.isSuccessful && body_066?.status == true) {
                 UiState_058.Success_058(body_066.data)
             } else {
-                UiState_058.Error_058(extractErrorMessage_066(response_066, body_066?.message))
+                if (response_066.code() == 401) {
+                    sessionManager_058.clearSession_058()
+                    UiState_058.Error_058("Sesi Anda telah berakhir. Silakan login kembali.")
+                } else {
+                    UiState_058.Error_058(extractErrorMessage_066(response_066, body_066?.message))
+                }
             }
         } catch (e: Exception) {
             UiState_058.Error_058("Gagal terhubung ke server: ${e.localizedMessage ?: "Periksa koneksi lokal"}")

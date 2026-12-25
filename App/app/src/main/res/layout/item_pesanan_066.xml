@@ -47,14 +47,19 @@
             android:id="@+id/tvStatusBadge_066"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_badge_neutral_066"
-            android:paddingStart="12dp"
+            android:drawableStart="@drawable/ic_schedule_058"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="10dp"
             android:paddingTop="5dp"
-            android:paddingEnd="12dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="5dp"
             android:text="Menunggu Konfirmasi"
             android:textColor="@color/on_surface_variant_058"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -66,7 +71,7 @@
         android:layout_marginTop="8dp"
         android:text="Budi Santoso"
         android:textColor="@color/on_surface_058"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -75,13 +80,30 @@
         android:id="@+id/tvRingkasanItem_066"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:ellipsize="end"
+        android:lineSpacingExtra="2dp"
         android:maxLines="2"
         android:text="Print A4 80gsm + Jilid Soft Cover"
         android:textColor="@color/on_surface_058"
         android:textSize="15sp"
         android:textStyle="bold" />
+
+    <!-- Lampiran dokumen / bukti bayar (admin) -->
+    <TextView
+        android:id="@+id/tvLampiranItem_066"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:drawableStart="@drawable/ic_doc_file_066"
+        android:drawablePadding="6dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:text="Lampiran: contoh_cover.jpg"
+        android:textColor="@color/on_surface_058"
+        android:textSize="12sp"
+        android:visibility="gone" />
 
     <!-- Highlight Banner khusus Siap Diambil (Pelanggan) -->
     <LinearLayout
@@ -89,7 +111,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_info_pickup_066"
+        android:background="@drawable/bg_pickup_note_066"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
         android:paddingTop="8dp"
@@ -97,9 +120,19 @@
         android:paddingBottom="8dp"
         android:visibility="gone">
 
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_storefront_058"
+            android:tint="@color/success_058" />
+
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="Silakan ambil pesanan di kasir Fotocopy Rangkuti"
             android:textColor="@color/on_success_container_066"
             android:textSize="12sp" />
@@ -107,6 +140,7 @@
 
     <!-- Divider -->
     <View
+        android:id="@+id/dividerPesanan_066"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"
@@ -133,6 +167,7 @@
             android:id="@+id/tvTotalHarga_066"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="monospace"
             android:text="Rp 45.000"
             android:textColor="@color/on_surface_058"
             android:textSize="15sp"
@@ -143,11 +178,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Periksa Detail →"
+            android:text="Periksa &amp; Ubah Status &#8594;"
             android:textColor="@color/primary_058"
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
+
+    <!-- Tombol Pintas WhatsApp (khusus pelanggan) -->
+    <TextView
+        android:id="@+id/btnWhatsAppItem_066"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_outline_primary_066"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="Tanya Pesanan via WhatsApp"
+        android:textColor="@color/primary_058"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
 </LinearLayout>

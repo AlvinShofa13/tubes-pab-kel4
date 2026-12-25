@@ -4,8 +4,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -16,7 +19,6 @@ import androidx.core.content.ContextCompat
 import com.example.tubes_app.R
 import com.example.tubes_app.utils.UiState_058
 import com.example.tubes_app.utils.ViewModelFactory_058
-import com.google.android.material.textfield.TextInputEditText
 
 class LoginActivity_058 : AppCompatActivity() {
 
@@ -24,10 +26,12 @@ class LoginActivity_058 : AppCompatActivity() {
         ViewModelFactory_058(applicationContext)
     }
 
-    private lateinit var etEmail_058: TextInputEditText
-    private lateinit var etPassword_058: TextInputEditText
+    private lateinit var etEmail_058: EditText
+    private lateinit var etPassword_058: EditText
+    private lateinit var btnTogglePassword_058: ImageButton
     private lateinit var btnLogin_058: Button
     private lateinit var progressBar_058: ProgressBar
+    private var isPasswordVisible_058 = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,9 +52,24 @@ class LoginActivity_058 : AppCompatActivity() {
 
         etEmail_058 = findViewById(R.id.etEmail_058)
         etPassword_058 = findViewById(R.id.etPassword_058)
+        btnTogglePassword_058 = findViewById(R.id.btnTogglePassword_058)
         btnLogin_058 = findViewById(R.id.btnLogin_058)
         progressBar_058 = findViewById(R.id.progressBar_058)
         val tvToRegister_058 = findViewById<TextView>(R.id.tvToRegister_058)
+
+        btnTogglePassword_058.setOnClickListener {
+            isPasswordVisible_058 = !isPasswordVisible_058
+            etPassword_058.inputType = if (isPasswordVisible_058) {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            } else {
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            etPassword_058.setSelection(etPassword_058.text?.length ?: 0)
+            btnTogglePassword_058.setImageResource(
+                if (isPasswordVisible_058) R.drawable.ic_visibility_off_058
+                else R.drawable.ic_visibility_058
+            )
+        }
 
         observeLogin_058()
 

@@ -525,9 +525,16 @@ const updateStatusPesanan = async (req, res) => {
   }
 
   try {
-    const [existing] = await pool.query('SELECT id FROM pesanan WHERE id = ?', [pesananId]);
+    const [existing] = await pool.query(
+      'SELECT id, status_pesanan FROM pesanan WHERE id = ?',
+      [pesananId]
+    );
     if (existing.length === 0) {
       return sendError(res, 404, 'Pesanan tidak ditemukan');
+    }
+
+    if (existing[0].status_pesanan === 'Selesai') {
+      return sendError(res, 400, 'Pesanan yang sudah Selesai tidak dapat diubah statusnya');
     }
 
     await pool.query('UPDATE pesanan SET status_pesanan = ? WHERE id = ?', [
@@ -574,22 +581,25 @@ const deletePesanan = async (req, res) => {
 
     const order = rows[0];
 
+    if (order.status_pesanan === 'Selesai') {
+      await conn.rollback();
+      return sendError(res, 400, 'Pesanan yang sudah Selesai tidak dapat dibatalkan atau dihapus');
+    }
+
     const [dokRows] = await conn.query(
       'SELECT file_path FROM dokumen_pesanan WHERE pesanan_id = ?',
       [pesananId]
     );
 
-    if (order.status_pesanan !== 'Selesai') {
-      const [details] = await conn.query(
-        'SELECT katalog_id, jumlah FROM detail_pesanan WHERE pesanan_id = ?',
-        [pesananId]
-      );
-      for (const d of details) {
-        await conn.query('UPDATE katalog_layanan SET stok = stok + ? WHERE id = ?', [
-          d.jumlah,
-          d.katalog_id,
-        ]);
-      }
+    const [details] = await conn.query(
+      'SELECT katalog_id, jumlah FROM detail_pesanan WHERE pesanan_id = ?',
+      [pesananId]
+    );
+    for (const d of details) {
+      await conn.query('UPDATE katalog_layanan SET stok = stok + ? WHERE id = ?', [
+        d.jumlah,
+        d.katalog_id,
+      ]);
     }
 
     await conn.query('DELETE FROM pesanan WHERE id = ?', [pesananId]);

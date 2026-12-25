@@ -5,6 +5,7 @@ import com.example.tubes_app.data.model.AuthResponse_058
 import com.example.tubes_app.data.model.BaseResponse_058
 import com.example.tubes_app.data.model.LoginRequest_058
 import com.example.tubes_app.data.model.RegisterRequest_058
+import com.example.tubes_app.data.model.UpdatePasswordRequest_058
 import com.example.tubes_app.data.model.UpdateProfileRequest_058
 import com.example.tubes_app.data.model.User_058
 import com.example.tubes_app.data.network.ApiService_058
@@ -67,6 +68,20 @@ class AuthRepository_058(
         return state_058
     }
 
+    suspend fun updatePassword_058(
+        passwordLama: String,
+        passwordBaru: String
+    ): UiState_058<Unit> {
+        val state_058 = safeCall_058 {
+            apiService_058.updatePassword_058(UpdatePasswordRequest_058(passwordLama, passwordBaru))
+        }
+        return when (state_058) {
+            is UiState_058.Success_058 -> UiState_058.Success_058(Unit)
+            is UiState_058.Error_058 -> state_058
+            else -> UiState_058.Error_058("Gagal memperbarui password")
+        }
+    }
+
     suspend fun logout_058(): UiState_058<Unit> {
         try {
             apiService_058.logout_058()
@@ -92,6 +107,9 @@ class AuthRepository_058(
             if (response_058.isSuccessful && body_058?.status == true) {
                 UiState_058.Success_058(body_058.data)
             } else {
+                if (response_058.code() == 401) {
+                    sessionManager_058.clearSession_058()
+                }
                 UiState_058.Error_058(errorMessage_058(response_058, body_058?.message))
             }
         } catch (e: Exception) {
