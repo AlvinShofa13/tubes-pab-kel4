@@ -17,3 +17,8 @@ data class UpdateProfileRequest_058(
     val email: String,
     val no_hp: String
 )
+
+data class UpdatePasswordRequest_058(
+    val password_lama: String,
+    val password_baru: String
+)

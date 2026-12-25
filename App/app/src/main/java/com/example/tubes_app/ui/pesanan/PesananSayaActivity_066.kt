@@ -8,6 +8,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -16,10 +17,11 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.tubes_app.R
 import com.example.tubes_app.data.model.Pesanan_066
-import com.example.tubes_app.ui.auth.HomePelangganActivity_058
 import com.example.tubes_app.ui.auth.LoginActivity_058
+import com.example.tubes_app.ui.utils.CustomerNavUtils_058
 import com.example.tubes_app.utils.PesananViewModelFactory_066
 import com.example.tubes_app.utils.UiState_058
+import com.example.tubes_app.utils.WhatsAppUtils_058
 
 class PesananSayaActivity_066 : AppCompatActivity() {
 
@@ -64,6 +66,7 @@ class PesananSayaActivity_066 : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        CustomerNavUtils_058.perbaruiStatusLogin_058(this)
         viewModel_066.loadDaftarPesanan_066()
     }
 
@@ -80,7 +83,12 @@ class PesananSayaActivity_066 : AppCompatActivity() {
         tvEmptyDesc_066 = findViewById(R.id.tvEmptyErrorDesc_066)
         btnEmptyAction_066 = findViewById(R.id.btnEmptyAction_066)
 
-        adapter_066 = PesananAdapter_066(isAdminMode_066 = false) { pesanan ->
+        adapter_066 = PesananAdapter_066(
+            isAdminMode_066 = false,
+            onWhatsAppClick_066 = { pesanan ->
+                WhatsAppUtils_058.bukaChatToko_058(this, pesanan.kodePesanan)
+            }
+        ) { pesanan ->
             startActivity(Intent(this, DetailPesananActivity_066::class.java).apply {
                 putExtra(DetailPesananActivity_066.EXTRA_PESANAN_ID_066, pesanan.id)
             })
@@ -90,7 +98,7 @@ class PesananSayaActivity_066 : AppCompatActivity() {
     }
 
     private fun setupListeners_066() {
-        findViewById<ImageButton>(R.id.btnBack_066).setOnClickListener { finish() }
+        CustomerNavUtils_058.setup_058(this, CustomerNavUtils_058.Tab_058.RIWAYAT)
 
         findViewById<LinearLayout>(R.id.tabAktif_066).setOnClickListener {
             switchTab_066(aktif = true)
@@ -111,19 +119,6 @@ class PesananSayaActivity_066 : AppCompatActivity() {
             }
         }
 
-        // Bottom Navigation
-        findViewById<LinearLayout>(R.id.navKatalog_066).setOnClickListener {
-            startActivity(Intent(this, HomePelangganActivity_058::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            })
-            finish()
-        }
-        findViewById<LinearLayout>(R.id.navPesanCetak_066).setOnClickListener {
-            startActivity(Intent(this, BuatPesananActivity_066::class.java))
-        }
-        findViewById<LinearLayout>(R.id.navPesanAtk_066).setOnClickListener {
-            startActivity(Intent(this, PesanAtkActivity_066::class.java))
-        }
     }
 
     private fun observeViewModel_066() {
@@ -145,6 +140,11 @@ class PesananSayaActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressLoading_066.visibility = View.GONE
                     swipeRefresh_066.isRefreshing = false
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        Toast.makeText(this, state.message, Toast.LENGTH_SHORT).show()
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     isErrorState_066 = true
                     rvPesanan_066.visibility = View.GONE
                     layoutEmptyError_066.visibility = View.VISIBLE
@@ -201,5 +201,12 @@ class PesananSayaActivity_066 : AppCompatActivity() {
             rvPesanan_066.visibility = View.VISIBLE
             adapter_066.submitList_066(filtered)
         }
+    }
+
+    private fun redirectToLogin_066() {
+        startActivity(Intent(this, LoginActivity_058::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 }

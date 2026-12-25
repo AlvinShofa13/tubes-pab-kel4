@@ -61,17 +61,19 @@ class DetailPesananActivity_066 : AppCompatActivity() {
     private lateinit var containerDetailDokumen_066: LinearLayout
     private lateinit var tvNoImage_066: TextView
     private lateinit var ivGambar_066: ImageView
-    private lateinit var btnPerbesar_066: TextView
-    private lateinit var btnUploadSusulan_066: TextView
+    private lateinit var btnPerbesar_066: LinearLayout
+    private lateinit var btnUploadSusulan_066: LinearLayout
     private lateinit var cardAdminControl_066: LinearLayout
     private lateinit var spStatusAdmin_066: Spinner
+    private lateinit var tvAdminLockedNote_066: TextView
     private lateinit var progressAdminAction_066: ProgressBar
     private lateinit var btnSimpanStatus_066: Button
-    private lateinit var btnBatalkanPesanan_066: TextView
+    private lateinit var btnBatalkanPesanan_066: LinearLayout
 
     private var pesananId_066 = -1
     private var currentOrder_066: Pesanan_066? = null
     private var isAdmin_066 = false
+    private var isLoadingAdminAction_066 = false
 
     private val uploadSusulanLauncher_066 = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -141,6 +143,7 @@ class DetailPesananActivity_066 : AppCompatActivity() {
         btnUploadSusulan_066 = findViewById(R.id.btnUploadSusulan_066)
         cardAdminControl_066 = findViewById(R.id.cardAdminControl_066)
         spStatusAdmin_066 = findViewById(R.id.spStatusAdmin_066)
+        tvAdminLockedNote_066 = findViewById(R.id.tvAdminLockedNote_066)
         progressAdminAction_066 = findViewById(R.id.progressAdminAction_066)
         btnSimpanStatus_066 = findViewById(R.id.btnSimpanStatus_066)
         btnBatalkanPesanan_066 = findViewById(R.id.btnBatalkanPesanan_066)
@@ -176,11 +179,13 @@ class DetailPesananActivity_066 : AppCompatActivity() {
         }
 
         btnSimpanStatus_066.setOnClickListener {
+            if (isAdminActionLocked_066() || isLoadingAdminAction_066) return@setOnClickListener
             val chosenStatus = spStatusAdmin_066.selectedItem?.toString() ?: return@setOnClickListener
             viewModel_066.updateStatusPesanan_066(pesananId_066, chosenStatus)
         }
 
         btnBatalkanPesanan_066.setOnClickListener {
+            if (isAdminActionLocked_066() || isLoadingAdminAction_066) return@setOnClickListener
             val kode = currentOrder_066?.kodePesanan ?: "#$pesananId_066"
             MaterialAlertDialogBuilder(this)
                 .setTitle("Batalkan Pesanan")
@@ -210,6 +215,11 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressDetail_066.visibility = View.GONE
                     scrollDetail_066.visibility = View.GONE
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        Toast.makeText(this, state.message, Toast.LENGTH_SHORT).show()
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     layoutDetailError_066.visibility = View.VISIBLE
                     tvDetailError_066.text = state.message
                 }
@@ -226,6 +236,10 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                 }
                 is UiState_058.Error_058 -> {
                     setAdminActionsLoading_066(false)
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 }
             }
@@ -241,6 +255,10 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                 }
                 is UiState_058.Error_058 -> {
                     setAdminActionsLoading_066(false)
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 }
             }
@@ -261,6 +279,10 @@ class DetailPesananActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressDetail_066.visibility = View.GONE
                     btnUploadSusulan_066.isEnabled = true
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 }
             }
@@ -424,6 +446,26 @@ class DetailPesananActivity_066 : AppCompatActivity() {
             cardAdminControl_066.visibility = View.GONE
             btnUploadSusulan_066.visibility = if (order.statusPesanan == "Menunggu") View.VISIBLE else View.GONE
         }
+        perbaruiKontrolAdmin_066()
+    }
+
+    private fun isAdminActionLocked_066(): Boolean = currentOrder_066?.statusPesanan == "Selesai"
+
+    private fun perbaruiKontrolAdmin_066() {
+        val locked_066 = isAdminActionLocked_066()
+        val enabled_066 = !isLoadingAdminAction_066 && !locked_066
+        btnSimpanStatus_066.isEnabled = enabled_066
+        spStatusAdmin_066.isEnabled = enabled_066
+        btnBatalkanPesanan_066.isEnabled = enabled_066
+        btnBatalkanPesanan_066.isClickable = enabled_066
+
+        val actionAlpha_066 = if (enabled_066) 1f else 0.5f
+        btnSimpanStatus_066.alpha = actionAlpha_066
+        btnBatalkanPesanan_066.alpha = actionAlpha_066
+        spStatusAdmin_066.alpha = if (locked_066) 0.6f else 1f
+        if (::tvAdminLockedNote_066.isInitialized) {
+            tvAdminLockedNote_066.visibility = if (locked_066) View.VISIBLE else View.GONE
+        }
     }
 
     private fun styleStatusBadge_066(status: String) {
@@ -452,10 +494,16 @@ class DetailPesananActivity_066 : AppCompatActivity() {
     }
 
     private fun setAdminActionsLoading_066(loading: Boolean) {
+        isLoadingAdminAction_066 = loading
         progressAdminAction_066.visibility = if (loading) View.VISIBLE else View.GONE
-        btnSimpanStatus_066.isEnabled = !loading
-        btnBatalkanPesanan_066.isEnabled = !loading
-        spStatusAdmin_066.isEnabled = !loading
+        perbaruiKontrolAdmin_066()
+    }
+
+    private fun redirectToLogin_066() {
+        startActivity(Intent(this, LoginActivity_058::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 
     private fun showImageLightbox_066(imageUrl: String) {

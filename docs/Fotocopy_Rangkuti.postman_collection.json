@@ -1,0 +1,415 @@
+{
+  "info": {
+    "name": "Fotocopy Rangkuti Mobile API",
+    "description": "Koleksi REST API Fotocopy Rangkuti Mobile (Node.js + Express + MySQL 5 tabel): Auth/Profile, Katalog, dan Pesanan/Dokumen.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "pelangganToken", "value": "" },
+    { "key": "katalogId", "value": "1" },
+    { "key": "pesananId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth & Profile",
+      "item": [
+        {
+          "name": "POST /api/register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201/400/409', function () { pm.expect(pm.response.code).to.be.oneOf([201, 400, 409]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Pelanggan Demo\",\n  \"email\": \"pelanggan.demo@example.com\",\n  \"password\": \"password123\",\n  \"no_hp\": \"081234567890\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/register", "host": ["{{baseUrl}}"], "path": ["register"] }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.status && body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('adminToken', body.data.token);",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@rangkuti.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/login (Pelanggan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.status && body.data && body.data.token) {",
+                  "    pm.collectionVariables.set('pelangganToken', body.data.token);",
+                  "    pm.collectionVariables.set('token', body.data.token);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@pelanggan.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/logout", "host": ["{{baseUrl}}"], "path": ["logout"] }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/profile", "host": ["{{baseUrl}}"], "path": ["profile"] }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"email\": \"budi@pelanggan.com\",\n  \"no_hp\": \"081298765432\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/profile", "host": ["{{baseUrl}}"], "path": ["profile"] }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/profile/password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password_lama\": \"password\",\n  \"password_baru\": \"passwordbaru123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/profile/password", "host": ["{{baseUrl}}"], "path": ["profile", "password"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Katalog",
+      "item": [
+        {
+          "name": "GET /api/katalog",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/katalog?search=&kategori=&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["katalog"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "kategori", "value": "", "description": "ATK | Printing | Penjilidan" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/katalog/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/katalog/{{katalogId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["katalog", "{{katalogId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/katalog (Admin, multipart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "nama_item", "value": "Print Warna A4", "type": "text" },
+                { "key": "kategori", "value": "Printing", "type": "text", "description": "ATK | Printing | Penjilidan" },
+                { "key": "spesifikasi", "value": "Kertas HVS A4 80 gsm Full Color", "type": "text" },
+                { "key": "harga", "value": "1500", "type": "text" },
+                { "key": "stok", "value": "100", "type": "text" },
+                { "key": "gambar", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/katalog", "host": ["{{baseUrl}}"], "path": ["katalog"] }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/katalog/:id (Admin, multipart)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "nama_item", "value": "Print Warna A4", "type": "text" },
+                { "key": "kategori", "value": "Printing", "type": "text" },
+                { "key": "spesifikasi", "value": "Kertas HVS A4 80 gsm Full Color", "type": "text" },
+                { "key": "harga", "value": "1500", "type": "text" },
+                { "key": "stok", "value": "95", "type": "text" },
+                { "key": "gambar", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/katalog/{{katalogId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["katalog", "{{katalogId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/katalog/:id (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/katalog/{{katalogId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["katalog", "{{katalogId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pesanan & Dokumen",
+      "item": [
+        {
+          "name": "GET /api/pesanan/opsi-katalog",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/opsi-katalog",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "opsi-katalog"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/pesanan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/pesanan?status=",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan"],
+              "query": [
+                { "key": "status", "value": "", "description": "Menunggu | Diproses | Siap Diambil | Selesai" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/pesanan/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/{{pesananId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "{{pesananId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/pesanan (Pelanggan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.status && body.data && body.data.id) {",
+                  "    pm.collectionVariables.set('pesananId', body.data.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{pelangganToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metode_pembayaran\": \"Bayar di Toko\",\n  \"catatan\": \"Cetak hitam putih, halaman 1-10\",\n  \"ukuran_kertas\": \"A4\",\n  \"ketebalan_kertas\": \"80\",\n  \"items\": [\n    {\n      \"katalog_id\": 1,\n      \"jumlah\": 2,\n      \"ukuran_kertas\": \"A4\",\n      \"ketebalan_kertas\": \"80\"\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pesanan", "host": ["{{baseUrl}}"], "path": ["pesanan"] }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/pesanan/:id/upload (Bukti/Gambar)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pelangganToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "gambar", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/{{pesananId}}/upload",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "{{pesananId}}", "upload"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/pesanan/:id/upload-dokumen",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{pelangganToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "dokumen", "type": "file", "src": "" },
+                { "key": "nama_file", "value": "DokumenSkripsi.pdf", "type": "text" },
+                { "key": "jumlah_halaman", "value": "12", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/{{pesananId}}/upload-dokumen",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "{{pesananId}}", "upload-dokumen"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/pesanan/:id/status (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_pesanan\": \"Siap Diambil\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/{{pesananId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "{{pesananId}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/pesanan/:id (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/pesanan/{{pesananId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pesanan", "{{pesananId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

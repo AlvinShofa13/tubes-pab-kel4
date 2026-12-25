@@ -36,11 +36,16 @@
             android:name=".ui.auth.HomeAdminActivity_058"
             android:exported="false" />
         <activity
+            android:name=".ui.katalog.KelolaKatalogAdminActivity_058"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.auth.HomePelangganActivity_058"
             android:exported="false" />
         <activity
             android:name=".ui.auth.ProfileActivity_058"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
         <activity
             android:name=".ui.pesanan.BuatPesananActivity_066"
             android:exported="false"

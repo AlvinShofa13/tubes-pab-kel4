@@ -27,6 +27,7 @@ import com.example.tubes_app.R
 import com.example.tubes_app.data.model.CreatePesananItemRequest_066
 import com.example.tubes_app.data.model.KatalogOpsi_066
 import com.example.tubes_app.ui.auth.LoginActivity_058
+import com.example.tubes_app.ui.utils.CustomerNavUtils_058
 import com.example.tubes_app.utils.FormatUtils_066
 import com.example.tubes_app.utils.PesananViewModelFactory_066
 import com.example.tubes_app.utils.SelectedDocumentFile_066
@@ -173,6 +174,11 @@ class BuatPesananActivity_066 : AppCompatActivity() {
         viewModel_066.loadOpsiKatalog_066()
     }
 
+    override fun onResume() {
+        super.onResume()
+        CustomerNavUtils_058.perbaruiStatusLogin_058(this)
+    }
+
     private fun initViews_066() {
         spLayananUtama_066 = findViewById(R.id.spLayananUtama_066)
         tvInfoLayanan_066 = findViewById(R.id.tvInfoLayanan_066)
@@ -221,8 +227,12 @@ class BuatPesananActivity_066 : AppCompatActivity() {
     private fun setupListeners_066() {
         findViewById<ImageButton>(R.id.btnBack_066).setOnClickListener { finish() }
 
+        CustomerNavUtils_058.setup_058(this, CustomerNavUtils_058.Tab_058.PESAN_CETAK)
+
         findViewById<TextView>(R.id.btnKePesanAtk_066).setOnClickListener {
-            startActivity(Intent(this, PesanAtkActivity_066::class.java))
+            startActivity(Intent(this, PesanAtkActivity_066::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            })
         }
 
         findViewById<Button>(R.id.btnRetryKatalog_066).setOnClickListener {
@@ -332,6 +342,10 @@ class BuatPesananActivity_066 : AppCompatActivity() {
                 }
                 is UiState_058.Error_058 -> {
                     progressKatalog_066.visibility = View.GONE
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     layoutKatalogError_066.visibility = View.VISIBLE
                     tvKatalogError_066.text = state.message
                     btnKirimPesanan_066.isEnabled = false
@@ -364,6 +378,10 @@ class BuatPesananActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressSubmit_066.visibility = View.GONE
                     btnKirimPesanan_066.isEnabled = true
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 }
             }

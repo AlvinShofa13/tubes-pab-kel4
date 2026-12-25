@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -55,15 +55,50 @@
         android:layout_height="1dp"
         android:background="@color/outline_variant_058" />
 
+    <!-- Search Bar -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_search_field_058">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="12dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search_058" />
+
+        <EditText
+            android:id="@+id/etSearchAdminPesanan_066"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:gravity="center_vertical"
+            android:hint="Cari nomor pesanan atau nama..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="40dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/on_surface_058"
+            android:textColorHint="@color/on_surface_variant_058"
+            android:textSize="14sp" />
+    </FrameLayout>
+
     <!-- Summary Metrics Row (3 compact cards matching dashboard_admin.html) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="14dp"
+        android:paddingTop="10dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="8dp">
+        android:paddingBottom="4dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -77,7 +112,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Menunggu"
-                android:textColor="@color/on_warning_container_066"
+                android:textColor="@color/on_warning_066"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -87,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="0"
-                android:textColor="@color/on_warning_container_066"
+                android:textColor="@color/on_warning_066"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -106,7 +141,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Diproses"
-                android:textColor="@color/on_primary_container_058"
+                android:textColor="@color/on_primary_058"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -116,7 +151,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="0"
-                android:textColor="@color/on_primary_container_058"
+                android:textColor="@color/on_primary_058"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -133,7 +168,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Siap Diambil"
-                android:textColor="@color/on_success_container_066"
+                android:textColor="@color/on_success_058"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -143,7 +178,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="0"
-                android:textColor="@color/on_success_container_066"
+                android:textColor="@color/on_success_058"
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>

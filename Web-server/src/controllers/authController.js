@@ -138,10 +138,51 @@ const updateProfile = async (req, res) => {
   }
 };
 
+const updatePassword = async (req, res) => {
+  const { password_lama, password_baru } = req.body;
+
+  if (!password_lama || !password_baru) {
+    return sendError(res, 400, 'Password lama dan password baru wajib diisi');
+  }
+
+  if (String(password_baru).length < 8) {
+    return sendError(res, 400, 'Password baru minimal 8 karakter');
+  }
+
+  if (password_lama === password_baru) {
+    return sendError(res, 400, 'Password baru tidak boleh sama dengan password lama');
+  }
+
+  try {
+    const [rows] = await pool.query(
+      'SELECT password FROM users WHERE id = ?',
+      [req.user.id]
+    );
+
+    if (rows.length === 0) {
+      return sendError(res, 404, 'User tidak ditemukan');
+    }
+
+    const isMatch = await bcrypt.compare(password_lama, rows[0].password);
+    if (!isMatch) {
+      // Gunakan 400 (bukan 401) agar sesi login Android tidak ikut terhapus.
+      return sendError(res, 400, 'Password lama tidak sesuai');
+    }
+
+    const hashedPassword = await bcrypt.hash(password_baru, 10);
+    await pool.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, req.user.id]);
+
+    return sendSuccess(res, 200, 'Password berhasil diperbarui', null);
+  } catch (err) {
+    return sendError(res, 500, 'Gagal memperbarui password');
+  }
+};
+
 module.exports = {
   register,
   login,
   logout,
   getProfile,
   updateProfile,
+  updatePassword,
 };

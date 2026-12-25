@@ -29,6 +29,9 @@ class AuthViewModel_058(
     private val _logoutState_058 = MutableLiveData<UiState_058<Unit>>()
     val logoutState_058: LiveData<UiState_058<Unit>> = _logoutState_058
 
+    private val _updatePasswordState_058 = MutableLiveData<UiState_058<Unit>>()
+    val updatePasswordState_058: LiveData<UiState_058<Unit>> = _updatePasswordState_058
+
     fun login_058(email: String, password: String) {
         _loginState_058.value = UiState_058.Loading_058
         viewModelScope.launch {
@@ -54,6 +57,13 @@ class AuthViewModel_058(
         _updateState_058.value = UiState_058.Loading_058
         viewModelScope.launch {
             _updateState_058.value = repository_058.updateProfile_058(nama, email, noHp)
+        }
+    }
+
+    fun updatePassword_058(passwordLama: String, passwordBaru: String) {
+        _updatePasswordState_058.value = UiState_058.Loading_058
+        viewModelScope.launch {
+            _updatePasswordState_058.value = repository_058.updatePassword_058(passwordLama, passwordBaru)
         }
     }
 

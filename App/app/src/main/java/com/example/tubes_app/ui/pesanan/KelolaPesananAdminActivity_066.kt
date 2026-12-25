@@ -2,8 +2,11 @@ package com.example.tubes_app.ui.pesanan
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -27,6 +30,7 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
         PesananViewModelFactory_066(applicationContext)
     }
 
+    private lateinit var etSearch_066: EditText
     private lateinit var tvCountMenunggu_066: TextView
     private lateinit var tvCountDiproses_066: TextView
     private lateinit var tvCountSiap_066: TextView
@@ -42,6 +46,7 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
     private lateinit var adapter_066: PesananAdapter_066
     private var allOrders_066: List<Pesanan_066> = emptyList()
     private var selectedStatusFilter_066: String? = null
+    private var searchQuery_066: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +78,7 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
     }
 
     private fun initViews_066() {
+        etSearch_066 = findViewById(R.id.etSearchAdminPesanan_066)
         tvCountMenunggu_066 = findViewById(R.id.tvCountMenunggu_066)
         tvCountDiproses_066 = findViewById(R.id.tvCountDiproses_066)
         tvCountSiap_066 = findViewById(R.id.tvCountSiap_066)
@@ -103,6 +109,15 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
 
     private fun setupListeners_066() {
         findViewById<ImageButton>(R.id.btnBack_066).setOnClickListener { finish() }
+
+        etSearch_066.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                searchQuery_066 = s?.toString().orEmpty().trim()
+                renderFilteredList_066()
+            }
+        })
 
         swipeRefresh_066.setOnRefreshListener {
             viewModel_066.loadDaftarPesanan_066(null)
@@ -138,6 +153,11 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
                 is UiState_058.Error_058 -> {
                     progressAdmin_066.visibility = View.GONE
                     swipeRefresh_066.isRefreshing = false
+                    if (!viewModel_066.isLoggedIn_066()) {
+                        Toast.makeText(this, state.message, Toast.LENGTH_SHORT).show()
+                        redirectToLogin_066()
+                        return@observe
+                    }
                     rvPesanan_066.visibility = View.GONE
                     layoutEmptyError_066.visibility = View.VISIBLE
                     tvEmptyTitle_066.text = "Gagal Memuat Pesanan"
@@ -172,20 +192,31 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
     }
 
     private fun renderFilteredList_066() {
-        val filtered = if (selectedStatusFilter_066 == null) {
+        var filtered = if (selectedStatusFilter_066 == null) {
             allOrders_066
         } else {
             allOrders_066.filter { it.statusPesanan == selectedStatusFilter_066 }
+        }
+
+        val query_066 = searchQuery_066.lowercase()
+        if (query_066.isNotEmpty()) {
+            filtered = filtered.filter { order ->
+                order.kodePesanan.lowercase().contains(query_066) ||
+                    (order.namaPelanggan ?: "").lowercase().contains(query_066)
+            }
         }
 
         if (filtered.isEmpty()) {
             rvPesanan_066.visibility = View.GONE
             layoutEmptyError_066.visibility = View.VISIBLE
             tvEmptyTitle_066.text = "Belum Ada Pesanan"
-            tvEmptyDesc_066.text = if (selectedStatusFilter_066 == null) {
-                "Belum ada pesanan masuk dari pelanggan."
-            } else {
-                "Tidak ada pesanan dengan status \"${selectedStatusFilter_066}\"."
+            tvEmptyDesc_066.text = when {
+                searchQuery_066.isNotEmpty() ->
+                    "Tidak ada pesanan yang cocok dengan \"$searchQuery_066\"."
+                selectedStatusFilter_066 == null ->
+                    "Belum ada pesanan masuk dari pelanggan."
+                else ->
+                    "Tidak ada pesanan dengan status \"${selectedStatusFilter_066}\"."
             }
             btnRetry_066.visibility = View.GONE
         } else {
@@ -193,5 +224,12 @@ class KelolaPesananAdminActivity_066 : AppCompatActivity() {
             rvPesanan_066.visibility = View.VISIBLE
             adapter_066.submitList_066(filtered)
         }
+    }
+
+    private fun redirectToLogin_066() {
+        startActivity(Intent(this, LoginActivity_058::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 }
