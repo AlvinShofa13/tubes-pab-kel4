@@ -22,6 +22,7 @@ import com.example.tubes_app.ui.pesanan.PesanAtkActivity_066
 import com.example.tubes_app.ui.utils.CustomerNavUtils_058
 import com.example.tubes_app.utils.DetailKatalogViewModelFactory_053
 import com.example.tubes_app.utils.FormatUtils_066
+import com.example.tubes_app.utils.RingkasanKatalogHelper_053
 import com.example.tubes_app.utils.UiState_058
 
 class DetailKatalogActivity_053 : AppCompatActivity() {
@@ -67,7 +68,9 @@ class DetailKatalogActivity_053 : AppCompatActivity() {
         inisialisasiView_053()
         aturListener_053()
         amatiStateDetail_053()
-        viewModel_053.ambilDetailKatalog_053(idKatalog_053)
+        if (savedInstanceState == null) {
+            viewModel_053.ambilDetailKatalog_053(idKatalog_053)
+        }
     }
 
     private fun inisialisasiView_053() {
@@ -183,25 +186,40 @@ class DetailKatalogActivity_053 : AppCompatActivity() {
     }
 
     private fun aturTampilanStokDanTombol_053(katalog_053: KatalogItem_058) {
-        val stokHabis_053 = katalog_053.stok <= 0
-        if (stokHabis_053) {
-            tvStatusStok_053.text = "Stok Habis"
-            tvStatusStok_053.setBackgroundResource(R.drawable.bg_badge_primary_058)
-            tvStatusStok_053.setTextColor(ContextCompat.getColor(this, R.color.error_058))
-            tvJumlahStok_053.text = "0 (Habis)"
-            btnPesan_053.isEnabled = false
-            btnPesan_053.text = "Stok Habis"
-        } else {
-            tvStatusStok_053.text = "Stok Tersedia"
-            tvStatusStok_053.setBackgroundResource(R.drawable.bg_badge_success_066)
-            tvStatusStok_053.setTextColor(ContextCompat.getColor(this, R.color.on_success_058))
-            tvJumlahStok_053.text = "${katalog_053.stok} tersedia"
-            btnPesan_053.isEnabled = true
-            btnPesan_053.text = if (katalog_053.kategori.equals("ATK", ignoreCase = true)) {
-                "Pesan ATK Ini"
-            } else {
-                "Pesan Layanan Ini"
+        when {
+            katalog_053.stok <= 0 -> {
+                tvStatusStok_053.text = "Stok Habis"
+                tvStatusStok_053.setBackgroundResource(R.drawable.bg_badge_primary_058)
+                tvStatusStok_053.setTextColor(ContextCompat.getColor(this, R.color.error_058))
+                tvJumlahStok_053.text = "0 (Habis)"
+                btnPesan_053.isEnabled = false
+                btnPesan_053.alpha = 0.5f
+                btnPesan_053.text = "Stok Habis"
             }
+            katalog_053.stok <= RingkasanKatalogHelper_053.BATAS_STOK_MENIPIS_053 -> {
+                tvStatusStok_053.text = "Stok Menipis"
+                tvStatusStok_053.setBackgroundResource(R.drawable.bg_badge_warning_066)
+                tvStatusStok_053.setTextColor(ContextCompat.getColor(this, R.color.on_warning_066))
+                tvJumlahStok_053.text = "${katalog_053.stok} tersisa"
+                aturTombolPesanAktif_053(katalog_053.kategori)
+            }
+            else -> {
+                tvStatusStok_053.text = "Stok Tersedia"
+                tvStatusStok_053.setBackgroundResource(R.drawable.bg_badge_success_066)
+                tvStatusStok_053.setTextColor(ContextCompat.getColor(this, R.color.on_success_058))
+                tvJumlahStok_053.text = "${katalog_053.stok} tersedia"
+                aturTombolPesanAktif_053(katalog_053.kategori)
+            }
+        }
+    }
+
+    private fun aturTombolPesanAktif_053(kategori_053: String) {
+        btnPesan_053.isEnabled = true
+        btnPesan_053.alpha = 1.0f
+        btnPesan_053.text = if (kategori_053.equals("ATK", ignoreCase = true)) {
+            "Pesan ATK Ini"
+        } else {
+            "Pesan Layanan Ini"
         }
     }
 

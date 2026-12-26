@@ -34,23 +34,29 @@ object RingkasanKatalogHelper_053 {
         hargaTeks_053: String,
         stokTeks_053: String
     ): String? {
-        if (nama_053.isEmpty() || spesifikasi_053.isEmpty() || hargaTeks_053.isEmpty() || stokTeks_053.isEmpty()) {
+        val namaBersih_053 = nama_053.trim()
+        val kategoriBersih_053 = kategori_053.trim()
+        val spesifikasiBersih_053 = spesifikasi_053.trim()
+        val hargaBersih_053 = hargaTeks_053.trim()
+        val stokBersih_053 = stokTeks_053.trim()
+
+        if (namaBersih_053.isEmpty() || spesifikasiBersih_053.isEmpty() || hargaBersih_053.isEmpty() || stokBersih_053.isEmpty()) {
             return "Semua field wajib diisi"
         }
-        if (nama_053.length > MAKS_PANJANG_TEKS_053) {
+        if (namaBersih_053.length > MAKS_PANJANG_TEKS_053) {
             return "Nama item maksimal 150 karakter"
         }
-        if (kategori_053 !in KATEGORI_VALID_053) {
+        if (kategoriBersih_053 !in KATEGORI_VALID_053) {
             return "Kategori tidak valid"
         }
-        if (spesifikasi_053.length > MAKS_PANJANG_TEKS_053) {
+        if (spesifikasiBersih_053.length > MAKS_PANJANG_TEKS_053) {
             return "Spesifikasi maksimal 150 karakter"
         }
-        val harga_053 = hargaTeks_053.toIntOrNull()
+        val harga_053 = hargaBersih_053.toIntOrNull()
         if (harga_053 == null || harga_053 < 0) {
             return "Harga harus berupa angka tidak negatif"
         }
-        val stok_053 = stokTeks_053.toIntOrNull()
+        val stok_053 = stokBersih_053.toIntOrNull()
         if (stok_053 == null || stok_053 < 0) {
             return "Stok harus berupa angka tidak negatif"
         }

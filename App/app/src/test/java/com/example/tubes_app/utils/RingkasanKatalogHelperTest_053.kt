@@ -109,4 +109,29 @@ class RingkasanKatalogHelperTest_053 {
         assertEquals("Harga harus berupa angka tidak negatif", errorHarga_053)
         assertEquals("Stok harus berupa angka tidak negatif", errorStok_053)
     }
+
+    @Test
+    fun validasiInput_hanyaSpasi_kembaliPesanWajibDiisi_053() {
+        val error_053 = RingkasanKatalogHelper_053.validasiInputKatalog_053(
+            nama_053 = "   ",
+            kategori_053 = "ATK",
+            spesifikasi_053 = "Kertas HVS",
+            hargaTeks_053 = "1000",
+            stokTeks_053 = "5"
+        )
+        assertEquals("Semua field wajib diisi", error_053)
+    }
+
+    @Test
+    fun validasiInput_spesifikasiTerlaluPanjang_kembaliPesanBatasKarakter_053() {
+        val spesifikasiPanjang_053 = "S".repeat(151)
+        val error_053 = RingkasanKatalogHelper_053.validasiInputKatalog_053(
+            nama_053 = "Print A3",
+            kategori_053 = "Printing",
+            spesifikasi_053 = spesifikasiPanjang_053,
+            hargaTeks_053 = "5000",
+            stokTeks_053 = "20"
+        )
+        assertEquals("Spesifikasi maksimal 150 karakter", error_053)
+    }
 }
