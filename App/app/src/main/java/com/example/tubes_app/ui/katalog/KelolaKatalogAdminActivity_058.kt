@@ -32,6 +32,7 @@ import com.example.tubes_app.data.model.KatalogItem_058
 import com.example.tubes_app.ui.auth.LoginActivity_058
 import com.example.tubes_app.utils.FormatUtils_066
 import com.example.tubes_app.utils.KatalogViewModelFactory_058
+import com.example.tubes_app.utils.RingkasanKatalogHelper_053
 import com.example.tubes_app.utils.SelectedImageFile_066
 import com.example.tubes_app.utils.UiState_058
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -50,6 +51,9 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
     private lateinit var tvEmptyTitle_058: TextView
     private lateinit var tvEmptyDesc_058: TextView
     private lateinit var btnRetry_058: Button
+    private lateinit var tvTotalKatalog_053: TextView
+    private lateinit var tvStokMenipis_053: TextView
+    private lateinit var tvStokHabis_053: TextView
     private lateinit var adapter_058: KatalogAdminAdapter_058
     private lateinit var chipMap_058: Map<String?, TextView>
 
@@ -117,7 +121,6 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
         initViews_058()
         setupListeners_058()
         observeViewModel_058()
-        viewModel_058.loadKatalog_058()
     }
 
     override fun onResume() {
@@ -139,6 +142,9 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
         tvEmptyTitle_058 = findViewById(R.id.tvAdminKatalogEmptyTitle_058)
         tvEmptyDesc_058 = findViewById(R.id.tvAdminKatalogEmptyDesc_058)
         btnRetry_058 = findViewById(R.id.btnAdminKatalogRetry_058)
+        tvTotalKatalog_053 = findViewById(R.id.tvTotalKatalogAdmin_053)
+        tvStokMenipis_053 = findViewById(R.id.tvStokMenipisAdmin_053)
+        tvStokHabis_053 = findViewById(R.id.tvStokHabisAdmin_053)
 
         chipMap_058 = mapOf(
             null to findViewById(R.id.chipAdminSemua_058),
@@ -280,6 +286,7 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
     }
 
     private fun renderList_058() {
+        perbaruiRingkasanKatalog_053()
         if (currentList_058.isEmpty()) {
             rvKatalog_058.visibility = View.GONE
             layoutEmptyError_058.visibility = View.VISIBLE
@@ -299,6 +306,13 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
             rvKatalog_058.visibility = View.VISIBLE
             adapter_058.submitList_058(currentList_058)
         }
+    }
+
+    private fun perbaruiRingkasanKatalog_053() {
+        val ringkasan_053 = RingkasanKatalogHelper_053.hitungRingkasan_053(currentList_058)
+        tvTotalKatalog_053.text = ringkasan_053.totalItem_053.toString()
+        tvStokMenipis_053.text = ringkasan_053.stokMenipis_053.toString()
+        tvStokHabis_053.text = ringkasan_053.stokHabis_053.toString()
     }
 
     private fun pilihKategori_058(kategori_058: String?) {
@@ -404,18 +418,15 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
             val hargaRaw_058 = etHarga_058.text?.toString()?.trim().orEmpty()
             val stokRaw_058 = etStok_058.text?.toString()?.trim().orEmpty()
 
-            if (nama_058.isEmpty() || spesifikasi_058.isEmpty() || hargaRaw_058.isEmpty() || stokRaw_058.isEmpty()) {
-                Toast.makeText(this, "Semua field wajib diisi", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val harga_058 = hargaRaw_058.toIntOrNull()
-            val stok_058 = stokRaw_058.toIntOrNull()
-            if (harga_058 == null || harga_058 < 0) {
-                Toast.makeText(this, "Harga harus berupa angka tidak negatif", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            if (stok_058 == null || stok_058 < 0) {
-                Toast.makeText(this, "Stok harus berupa angka tidak negatif", Toast.LENGTH_SHORT).show()
+            val pesanValidasi_053 = RingkasanKatalogHelper_053.validasiInputKatalog_053(
+                nama_053 = nama_058,
+                kategori_053 = kategori_058,
+                spesifikasi_053 = spesifikasi_058,
+                hargaTeks_053 = hargaRaw_058,
+                stokTeks_053 = stokRaw_058
+            )
+            if (pesanValidasi_053 != null) {
+                Toast.makeText(this, pesanValidasi_053, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -424,8 +435,8 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
                 namaItem = nama_058,
                 kategori = kategori_058,
                 spesifikasi = spesifikasi_058,
-                harga = harga_058,
-                stok = stok_058,
+                harga = hargaRaw_058.toInt(),
+                stok = stokRaw_058.toInt(),
                 gambar = selectedFormImage_058
             )
         }
@@ -472,6 +483,8 @@ class KelolaKatalogAdminActivity_058 : AppCompatActivity() {
 
     override fun onDestroy() {
         searchHandler_058.removeCallbacks(searchRunnable_058)
+        dialogForm_058?.dismiss()
+        dialogForm_058 = null
         super.onDestroy()
     }
 }

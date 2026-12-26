@@ -74,7 +74,6 @@ class HomePelangganActivity_058 : AppCompatActivity() {
         setupListeners_058()
         observeViewModel_058()
         isViewReady_058 = true
-        katalogViewModel_058.loadKatalog_058()
     }
 
     override fun onResume() {
