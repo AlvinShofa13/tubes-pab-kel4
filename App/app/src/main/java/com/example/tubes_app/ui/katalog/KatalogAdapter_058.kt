@@ -12,7 +12,8 @@ import com.example.tubes_app.data.model.KatalogItem_058
 import com.example.tubes_app.utils.FormatUtils_066
 
 class KatalogAdapter_058(
-    private val onItemClick_058: (KatalogItem_058) -> Unit
+    private val onItemClick_058: (KatalogItem_058) -> Unit,
+    private val onDetailClick_053: ((KatalogItem_058) -> Unit)? = null
 ) : RecyclerView.Adapter<KatalogAdapter_058.KatalogViewHolder_058>() {
 
     private val items_058 = mutableListOf<KatalogItem_058>()
@@ -83,7 +84,11 @@ class KatalogAdapter_058(
 
             itemView.alpha = if (outOfStock_058) 0.72f else 1f
             itemView.setOnClickListener {
-                if (!outOfStock_058) onItemClick_058(item)
+                if (onDetailClick_053 != null) {
+                    onDetailClick_053.invoke(item)
+                } else if (!outOfStock_058) {
+                    onItemClick_058(item)
+                }
             }
             btnTambah_058.setOnClickListener {
                 if (!outOfStock_058) onItemClick_058(item)

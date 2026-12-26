@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.tubes_app.R
 import com.example.tubes_app.data.model.KatalogItem_058
+import com.example.tubes_app.ui.katalog.DetailKatalogActivity_053
 import com.example.tubes_app.ui.katalog.KatalogAdapter_058
 import com.example.tubes_app.ui.katalog.KatalogViewModel_058
 import com.example.tubes_app.ui.pesanan.BuatPesananActivity_066
@@ -108,9 +109,14 @@ class HomePelangganActivity_058 : AppCompatActivity() {
             "Penjilidan" to findViewById(R.id.chipPenjilidanKatalog_058)
         )
 
-        adapter_058 = KatalogAdapter_058 { item_058 ->
-            bukaFormPesanan_058(item_058)
-        }
+        adapter_058 = KatalogAdapter_058(
+            onItemClick_058 = { item_058 ->
+                bukaFormPesanan_058(item_058)
+            },
+            onDetailClick_053 = { item_053 ->
+                bukaDetailKatalog_053(item_053)
+            }
+        )
         rvKatalog_058.layoutManager = GridLayoutManager(this, 2)
         rvKatalog_058.adapter = adapter_058
     }
@@ -275,6 +281,12 @@ class HomePelangganActivity_058 : AppCompatActivity() {
             search = etSearch_058.text?.toString()?.trim(),
             kategori = selectedKategori_058
         )
+    }
+
+    private fun bukaDetailKatalog_053(item_053: KatalogItem_058) {
+        startActivity(Intent(this, DetailKatalogActivity_053::class.java).apply {
+            putExtra(DetailKatalogActivity_053.EXTRA_ID_KATALOG_053, item_053.id)
+        })
     }
 
     private fun bukaFormPesanan_058(item_058: KatalogItem_058) {

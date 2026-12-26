@@ -40,6 +40,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.katalog.DetailKatalogActivity_053"
+            android:exported="false" />
+        <activity
             android:name=".ui.auth.HomePelangganActivity_058"
             android:exported="false" />
         <activity
